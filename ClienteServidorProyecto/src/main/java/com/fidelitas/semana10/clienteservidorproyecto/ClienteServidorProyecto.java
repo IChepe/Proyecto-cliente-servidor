@@ -3,11 +3,13 @@
  */
 
 package com.fidelitas.semana10.clienteservidorproyecto;
-
-import service.GestorPreguntas;
-import service.GestorSalas;
-import ui.VentanaInicio;
-
+import controller.VentanaInicioController;
+import dao.CategoriaDAO;
+import dao.JugadorSalaDAO;
+import dao.PreguntaDAO;
+import dao.SalaDAO;
+import javax.swing.SwingUtilities;
+import view.VentanaInicio;
 /**
  *
  * @author gabri
@@ -15,32 +17,25 @@ import ui.VentanaInicio;
 public class ClienteServidorProyecto {
 
     public static void main(String[] args) {
-        /* ejemplo profesor 
-        //  Instanciamos el gestor (que ya trae los datos precargados)
-        GestorEstudiante gestor = new GestorEstudiante();
-        
-        //  Instanciamos la ventana principal pasándole el gestor
-        MainFrane mf = new MainFrane(gestor);
-        
-        //  Centramos el frame en la pantalla
-        mf.setLocationRelativeTo(null); 
-        
-        // 4 Lanzamos la interfaz gráfica en el hilo de eventos de Swing
-        java.awt.EventQueue.invokeLater(() -> mf.setVisible(true));
-        */
+        SwingUtilities.invokeLater(() -> {
+            VentanaInicio vistaInicio = new VentanaInicio();
 
-        //  Instanciamos los gestores (GestorPreguntas ya trae las preguntas precargadas)
-        GestorSalas gestorSalas = new GestorSalas();
-        GestorPreguntas gestorPreguntas = new GestorPreguntas();
+            CategoriaDAO categoriaDAO = new CategoriaDAO();
+            PreguntaDAO preguntaDAO = new PreguntaDAO();
+            SalaDAO salaDAO = new SalaDAO();
+            JugadorSalaDAO jugadorSalaDAO = new JugadorSalaDAO();
 
-        //  Instanciamos la ventana principal pasándole los gestores
-        VentanaInicio vi = new VentanaInicio(gestorSalas, gestorPreguntas);
+            VentanaInicioController inicioController = new VentanaInicioController(
+                    vistaInicio,
+                    salaDAO,
+                    jugadorSalaDAO,
+                    categoriaDAO,
+                    preguntaDAO);
+            inicioController.verificarConexionBaseDatos();
 
-        //  Centramos el frame en la pantalla
-        vi.setLocationRelativeTo(null);
-
-        //  Lanzamos la interfaz gráfica en el hilo de eventos de Swing
-        java.awt.EventQueue.invokeLater(() -> vi.setVisible(true));
-
-    }//de aca se llama a todo
+            vistaInicio.setLocationRelativeTo(null);
+            vistaInicio.setVisible(true);
+        });
+    }
+    
 }

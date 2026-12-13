@@ -10,4 +10,12 @@
         <maven.compiler.release>26</maven.compiler.release>
         <exec.mainClass>com.fidelitas.semana10.clienteservidorproyecto.ClienteServidorProyecto</exec.mainClass>
     </properties>
+    <!-- Conector JDBC de MySQL -->
+    <dependencies>
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+    </dependencies>
 </project>

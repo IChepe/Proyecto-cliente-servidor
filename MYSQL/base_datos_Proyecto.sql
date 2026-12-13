@@ -90,5 +90,7 @@ CREATE TABLE historial_partidas (
     CONSTRAINT fk_hist_sala 
         FOREIGN KEY (id_sala) REFERENCES salas(id_sala) ON DELETE CASCADE
 );
+INSERT INTO categorias (nombre)
+VALUES ('Temporal');
 
 
