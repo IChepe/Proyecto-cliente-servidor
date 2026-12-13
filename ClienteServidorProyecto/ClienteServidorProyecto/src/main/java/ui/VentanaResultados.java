@@ -4,9 +4,12 @@
  */
 package ui;
 
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
+
 /**
- * Ganador, podio y tabla final de la partida (HU-09).
- * Solo interfaz: la lógica de cada botón la conecta el equipo de back.
+ * Ganador, podio y tabla final de la partida (HU-09). Solo interfaz: la lógica
+ * de cada botón la conecta el equipo de back.
  *
  * @author Los chambeadores
  */
@@ -17,29 +20,130 @@ public class VentanaResultados extends javax.swing.JFrame {
     /**
      * Creates new form VentanaResultados
      */
-    public VentanaResultados() {
-        initComponents();
-        tblRanking.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][]{}, new String[]{"#", "Jugador", "Puntos"}) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-        tblRanking.setTableHeader(null);
-        scrRanking.setColumnHeaderView(null);
-        tblRanking.setRowHeight(46);
-        tblRanking.setIntercellSpacing(new java.awt.Dimension(0, 1));
-        tblRanking.setRowSelectionAllowed(false);
-        scrRanking.getViewport().setBackground(tblRanking.getBackground());
-        columna(0, 50, new java.awt.Color(196, 181, 253), java.awt.Font.BOLD, 15, javax.swing.SwingConstants.LEFT);
-        columna(1, 380, java.awt.Color.WHITE, java.awt.Font.PLAIN, 15, javax.swing.SwingConstants.LEFT);
-        columna(2, 170, new java.awt.Color(103, 232, 249), java.awt.Font.BOLD, 14, javax.swing.SwingConstants.RIGHT);
-        efectoHover(btnVolverInicio, btnJugarOtraVez);
-        setLocationRelativeTo(null);
+    private final VentanaInicio ventanaInicio;
+
+   public VentanaResultados(VentanaInicio ventanaInicio,
+        String ganador, List<String[]> jugadores) {
+
+    this.ventanaInicio = ventanaInicio;
+
+    initComponents();
+
+    DefaultTableModel tabla = new DefaultTableModel(
+            new Object[][]{},
+            new String[]{"#", "Jugador", "Puntos"}) {
+
+        @Override
+        public boolean isCellEditable(int row, int column) {
+
+            return false;
+        }
+    };
+
+    tblRanking.setModel(tabla);
+    tblRanking.setTableHeader(null);
+
+    scrRanking.setColumnHeaderView(null);
+
+    tblRanking.setRowHeight(46);
+
+    tblRanking.setIntercellSpacing(
+            new java.awt.Dimension(0, 1));
+
+    tblRanking.setRowSelectionAllowed(false);
+
+    scrRanking.getViewport().setBackground(
+            tblRanking.getBackground());
+
+    columna(0, 50, new java.awt.Color(196, 181, 253),
+            java.awt.Font.BOLD, 15,
+            javax.swing.SwingConstants.LEFT);
+
+    columna(1, 380, java.awt.Color.WHITE,
+            java.awt.Font.PLAIN, 15,
+            javax.swing.SwingConstants.LEFT);
+
+    columna(2, 170, new java.awt.Color(103, 232, 249),
+            java.awt.Font.BOLD, 14,
+            javax.swing.SwingConstants.RIGHT);
+
+    efectoHover(btnVolverInicio, btnJugarOtraVez);
+
+    setLocationRelativeTo(null);
+
+    if (ganador.equals("Empate")) {
+
+        lblGanador.setText("Empate");
+        lblCampeon.setText("EMPATE");
+
+    } else {
+
+        lblGanador.setText("Ganador: " + ganador);
     }
 
-    /** Ancho, color, fuente y alineación de una columna del ranking. */
+    lblNombre1.setText("-");
+    lblNombre2.setText("-");
+    lblNombre3.setText("-");
+
+    lblPuntos1.setText("-");
+    lblPuntos2.setText("-");
+    lblPuntos3.setText("-");
+
+    int posicion = 1;
+    int puntosAnteriores = -1;
+
+    for (int i = 0; i < jugadores.size(); i++) {
+
+        String[] jugador = jugadores.get(i);
+
+        int puntos = Integer.parseInt(jugador[1]);
+
+        if (puntos != puntosAnteriores) {
+
+            posicion = i + 1;
+        }
+
+        tabla.addRow(new Object[]{
+            posicion,
+            jugador[0],
+            jugador[1] + " pts"
+        });
+
+        if (i == 0) {
+
+            lblPuesto1.setText(String.valueOf(posicion));
+            lblNombre1.setText(jugador[0]);
+            lblPuntos1.setText(jugador[1] + " pts");
+
+        } else if (i == 1) {
+
+            lblPuesto2.setText(String.valueOf(posicion));
+            lblNombre2.setText(jugador[0]);
+            lblPuntos2.setText(jugador[1] + " pts");
+
+        } else if (i == 2) {
+
+            lblPuesto3.setText(String.valueOf(posicion));
+            lblNombre3.setText(jugador[0]);
+            lblPuntos3.setText(jugador[1] + " pts");
+        }
+
+        puntosAnteriores = puntos;
+    }
+
+    addWindowListener(new java.awt.event.WindowAdapter() {
+
+        @Override
+        public void windowClosing(java.awt.event.WindowEvent e) {
+
+            ventanaInicio.setVisible(true);
+        }
+    });
+}
+
+    /**
+     * Ancho, color, fuente y alineación de una columna del ranking.
+     */
     private void columna(int indice, int ancho, java.awt.Color color, int estilo, int tamano, int alineacion) {
         javax.swing.table.TableColumn col = tblRanking.getColumnModel().getColumn(indice);
         col.setPreferredWidth(ancho);
@@ -60,7 +164,9 @@ public class VentanaResultados extends javax.swing.JFrame {
         col.setCellRenderer(celda);
     }
 
-    /** Aclara un poco el botón al pasar el mouse. */
+    /**
+     * Aclara un poco el botón al pasar el mouse.
+     */
     private void efectoHover(javax.swing.AbstractButton... botones) {
         for (javax.swing.AbstractButton boton : botones) {
             boton.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -272,11 +378,15 @@ public class VentanaResultados extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVolverInicioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverInicioActionPerformed
-        // TODO back: volver a VentanaInicio
+        ventanaInicio.setVisible(true);
+
+    dispose();
     }//GEN-LAST:event_btnVolverInicioActionPerformed
 
     private void btnJugarOtraVezActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJugarOtraVezActionPerformed
-        // TODO back: crear una nueva partida
+        ventanaInicio.setVisible(true);
+
+    dispose();
     }//GEN-LAST:event_btnJugarOtraVezActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

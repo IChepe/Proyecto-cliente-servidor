@@ -6,8 +6,9 @@ package ui;
 
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import model.Jugador;
-import model.Sala;
+import Client.Cliente;
+import java.io.IOException;
+import java.util.List;
 
 /**
  * Sala de espera: PIN de la sala y jugadores conectados (HU-01, HU-03).
@@ -19,16 +20,18 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaEsperaFrame.class.getName());
 
     private final VentanaInicio ventanaInicio;
-    private final Sala sala;
+    private final Cliente cliente;
+    private boolean actualizando = true;
     private final DefaultTableModel tableModel;
 
     /**
      * Creates new form VentanaEsperaFrame
      */
-    public VentanaEsperaFrame(VentanaInicio ventanaInicio, Sala sala, int tiempoPorPregunta) {
+    public VentanaEsperaFrame(VentanaInicio ventanaInicio,
+            Cliente cliente) {
         initComponents();
         this.ventanaInicio = ventanaInicio;
-        this.sala = sala;
+        this.cliente = cliente;
 
         String[] cols = {"Jugador", "Rol", "Estado"};
         tableModel = new DefaultTableModel(cols, 0) {
@@ -46,40 +49,152 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
         efectoHover(btnCopiarPin, btnSalirSala, btnEstado, btnIniciarP);
 
         // Datos de la sala creada
-        setTitle("Sala de espera - " + sala.getNombre());
-        lblNombreSala.setText(sala.getNombre());
-        lblDetalleSala.setText(sala.getCategoria() + " · " + sala.getCantidadPreguntas()
-                + " preguntas · " + tiempoPorPregunta + " s");
-        SetCodigo.setText(sala.getCodigo());
-        barraProgreso.setMaximum(sala.getCapacidad());
-        refrescarTabla();
+        btnIniciarP.setEnabled(false);
+        btnEstado.setEnabled(false);
 
+        SetCodigo.setText(cliente.getCodigo());
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+
+        actualizar();
+        programarActualizacion();
     }
 
-    private void refrescarTabla() {
-        tableModel.setRowCount(0);
+    private void actualizar() {
 
-        int posicion = 0;
-        for (Jugador j : sala.getJugadores()) {
-            String rol = "Jugador";
-            if (posicion == 0) {
-                rol = "Anfitrión";
+        try {
+
+            List<String[]> vista = cliente.consultarVista();
+            String[] estado = vista.get(0);
+
+            List<String[]> jugadores
+                    = cliente.jugadoresDeVista(vista);
+
+            if (estado[6].equals("JUGANDO")
+                    || estado[6].equals("FINALIZADA")) {
+
+                actualizando = false;
+
+                VentanaJuego juego
+                        = new VentanaJuego(ventanaInicio, cliente);
+
+                juego.setVisible(true);
+                dispose();
+                return;
             }
-            String estado = "… Esperando";
-            if (j.isListo()) {
-                estado = "✔ Listo";
+
+            setTitle("Sala de espera - " + estado[1]);
+
+            lblNombreSala.setText(estado[1]);
+
+            lblDetalleSala.setText(estado[2]
+                    + " - " + estado[3]
+                    + " preguntas - " + estado[8] + " s");
+
+            SetCodigo.setText(estado[0]);
+
+            tableModel.setRowCount(0);
+
+            boolean todosListos = jugadores.size() >= 2;
+            boolean propioListo = false;
+
+            for (String[] jugador : jugadores) {
+
+                String rol = "Jugador";
+
+                if (jugador[0].equalsIgnoreCase(estado[7])) {
+
+                    rol = "Anfitrion";
+                }
+
+                String textoEstado = "Esperando";
+
+                if (jugador[2].equals("true")) {
+
+                    textoEstado = "Listo";
+
+                } else {
+
+                    todosListos = false;
+                }
+
+                if (jugador[0].equalsIgnoreCase(cliente.getNombre())) {
+
+                    propioListo = jugador[2].equals("true");
+                }
+
+                tableModel.addRow(new Object[]{
+                    jugador[0], rol, textoEstado
+                });
             }
-            tableModel.addRow(new Object[]{j.getNombre(), rol, estado});
-            posicion++;
+
+            lblConectados.setText(jugadores.size()
+                    + " / " + estado[4]);
+
+            barraProgreso.setMaximum(
+                    Integer.parseInt(estado[4]));
+
+            barraProgreso.setValue(jugadores.size());
+
+            btnEstado.setEnabled(!propioListo);
+
+            btnIniciarP.setEnabled(todosListos
+                    && estado[7].equalsIgnoreCase(cliente.getNombre()));
+
+            lblEsperando.setText("Esperando jugadores...");
+
+        } catch (IOException | IllegalArgumentException ex) {
+
+            lblEsperando.setText("Error de conexion");
+
+            btnIniciarP.setEnabled(false);
+            btnEstado.setEnabled(false);
+        }
+    }
+
+    private void programarActualizacion() {
+
+        if (!actualizando) {
+
+            return;
         }
 
-        lblConectados.setText(sala.getJugadores().size() + " / " + sala.getCapacidad());
-        barraProgreso.setValue(sala.getJugadores().size());
+        Thread hilo = new Thread(new Runnable() {
+
+            @Override
+            public void run() {
+
+                try {
+
+                    Thread.sleep(1000);
+
+                    java.awt.EventQueue.invokeLater(new Runnable() {
+
+                        @Override
+                        public void run() {
+
+                            if (actualizando) {
+
+                                actualizar();
+                                programarActualizacion();
+                            }
+                        }
+                    });
+
+                } catch (InterruptedException ex) {
+
+                    System.out.println(ex.getMessage());
+                }
+            }
+        });
+
+        hilo.start();
     }
 
-    /** Encabezado morado, filas altas y sin líneas verticales, como en el diseño. */
+    /**
+     * Encabezado morado, filas altas y sin líneas verticales, como en el
+     * diseño.
+     */
     private void estilizarTabla(javax.swing.JTable tabla, javax.swing.JScrollPane scroll, int altoFila, int altoEncabezado) {
         tabla.setRowHeight(altoFila);
         tabla.setIntercellSpacing(new java.awt.Dimension(0, 1));
@@ -104,7 +219,6 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
         scroll.getViewport().setBackground(tabla.getBackground());
     }
 
-   
     private void columna(javax.swing.JTable tabla, int indice, int ancho, java.awt.Color color,
             String familia, int estilo, int tamano) {
         javax.swing.table.TableColumn col = tabla.getColumnModel().getColumn(indice);
@@ -124,7 +238,9 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
         });
     }
 
-    /** Aclara un poco el botón al pasar el mouse. */
+    /**
+     * Aclara un poco el botón al pasar el mouse.
+     */
     private void efectoHover(javax.swing.AbstractButton... botones) {
         for (javax.swing.AbstractButton boton : botones) {
             boton.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -372,24 +488,58 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCopiarPinActionPerformed
 
     private void btnSalirSalaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirSalaActionPerformed
-        int opt = JOptionPane.showConfirmDialog(
-                this,
-                "¿Desea salir de la sala?",
-                "Salir",
-                JOptionPane.YES_NO_OPTION
-        );
-        if (opt == JOptionPane.YES_OPTION) {
+       int opt = JOptionPane.showConfirmDialog(
+            this,
+            "¿Desea salir de la sala?",
+            "Salir",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (opt == JOptionPane.YES_OPTION) {
+
+        try {
+
+            cliente.salirSala();
+
+            actualizando = false;
+
             ventanaInicio.setVisible(true);
+
             dispose();
+
+        } catch (IOException | IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(this,
+                    ex.getMessage());
         }
+    }
     }//GEN-LAST:event_btnSalirSalaActionPerformed
 
     private void btnEstadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEstadoActionPerformed
-        // TODO back: marcar al jugador como listo
-    }//GEN-LAST:event_btnEstadoActionPerformed
+        try {
+
+            cliente.marcarListo();
+
+            actualizar();
+
+        } catch (IOException | IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(this,
+                    ex.getMessage());
+        }    }//GEN-LAST:event_btnEstadoActionPerformed
 
     private void btnIniciarPActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarPActionPerformed
-        // TODO back: iniciar la partida (solo el anfitrión)
+        try {
+
+            cliente.iniciarJuego();
+
+            actualizar();
+
+        } catch (IOException | IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(this,
+                    ex.getMessage());
+        }
     }//GEN-LAST:event_btnIniciarPActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

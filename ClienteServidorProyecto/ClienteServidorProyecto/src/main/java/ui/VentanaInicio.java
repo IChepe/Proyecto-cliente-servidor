@@ -5,8 +5,8 @@
 package ui;
 
 import javax.swing.JOptionPane;
-import model.Jugador;
-import model.Sala;
+import Client.Cliente;
+import java.io.IOException;
 import service.GestorPreguntas;
 import service.GestorSalas;
 
@@ -24,6 +24,7 @@ public class VentanaInicio extends javax.swing.JFrame {
 
     private final GestorSalas gestorSalas;
     private final GestorPreguntas gestorPreguntas;
+    private final Cliente cliente = new Cliente();
 
     /**
      * Creates new form VentanaInicio
@@ -36,48 +37,65 @@ public class VentanaInicio extends javax.swing.JFrame {
         efectoHover(btnCrearSala, btnUnirse, btnPreguntas);
         getRootPane().setDefaultButton(btnCrearSala);
         setLocationRelativeTo(null);
+        comprobarConexion();
     }
 
-    private void crearSala() {
-        String nombreJugador = txtNombreUsuario.getText().trim();
-        if (nombreJugador.isEmpty()) {
-            mostrarError("Ingresa tu nombre de jugador antes de crear una sala.");
-            return;
-        }
+  private void crearSala() {
 
-        CrearSalaframe dialog = new CrearSalaframe(this, true);
-        dialog.setVisible(true);
+    String nombreJugador = txtNombreUsuario.getText().trim();
 
-        if (!dialog.isAceptado()) {
-            return;
-        }
-
-        int disponibles = gestorPreguntas.contarPreguntas(dialog.getCategoria());
-        if (dialog.getCantidadPreguntas() > disponibles) {
-            mostrarError("La categoría " + dialog.getCategoria() + " solo tiene "
-                    + disponibles + " preguntas.");
-            return;
-        }
-
-        try {
-            Sala sala = gestorSalas.crearSala(dialog.getNombreSala(), dialog.getCategoria(),
-                    dialog.getCantidadPreguntas(), dialog.getCapacidad());
-            if (sala == null) {
-                mostrarError("No se pudo crear la sala. Revisa los datos.");
-                return;
-            }
-
-            // Quien crea la sala entra de primero (es el anfitrión)
-            sala.agregarJugador(new Jugador(nombreJugador));
-
-            VentanaEsperaFrame espera = new VentanaEsperaFrame(this, sala, dialog.getTiempoPorPregunta());
-            espera.setVisible(true);
-            setVisible(false);
-        } catch (Exception ex) {
-            mostrarError("Ocurrió un error inesperado: " + ex.getMessage());
-        }
+    if (nombreJugador.isEmpty()) {
+        mostrarError("Ingresa tu nombre de jugador.");
+        return;
     }
 
+    CrearSalaframe dialog = new CrearSalaframe(this, true);
+    dialog.setVisible(true);
+
+    if (!dialog.isAceptado()) {
+        return;
+    }
+
+    try {
+
+        cliente.crearSala(
+                nombreJugador,
+                dialog.getNombreSala(),
+                dialog.getCategoria(),
+                dialog.getCantidadPreguntas(),
+                dialog.getCapacidad(),
+                dialog.getTiempoPorPregunta());
+
+        abrirEspera();
+
+    } catch (IOException | IllegalArgumentException ex) {
+
+        mostrarError(ex.getMessage());
+        comprobarConexion();
+    }
+}
+
+  private void comprobarConexion() {
+
+    try {
+
+        lblEstadoServidor.setText(cliente.conectar());
+
+    } catch (IOException ex) {
+
+        lblEstadoServidor.setText("Servidor no conectado");
+    }
+}
+
+private void abrirEspera() {
+
+    VentanaEsperaFrame espera =
+            new VentanaEsperaFrame(this, cliente);
+
+    espera.setVisible(true);
+    setVisible(false);
+}
+  
     private void mostrarError(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Atención", JOptionPane.ERROR_MESSAGE);
     }
@@ -332,7 +350,15 @@ public class VentanaInicio extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCrearSalaActionPerformed
 
     private void btnUnirseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnirseActionPerformed
-        // TODO back: abrir UnirseSalaframe
+        UnirseSalaframe dialog =
+        new UnirseSalaframe(this, true, cliente);
+
+dialog.setVisible(true);
+
+if (dialog.isAceptado()) {
+
+    abrirEspera();
+}
     }//GEN-LAST:event_btnUnirseActionPerformed
 
     private void btnPreguntasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPreguntasActionPerformed

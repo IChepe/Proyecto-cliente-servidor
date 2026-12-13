@@ -6,10 +6,14 @@ package ui;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JToggleButton;
+import Client.Cliente;
+import java.io.IOException;
+import java.util.List;
+import javax.swing.JOptionPane;
 
 /**
- * Pregunta actual, opciones de respuesta y marcador (HU-05, HU-06, HU-07).
- * Solo interfaz: la lógica de cada botón la conecta el equipo de back.
+ * Pregunta actual, opciones de respuesta y marcador (HU-05, HU-06, HU-07). Solo
+ * interfaz: la lógica de cada botón la conecta el equipo de back.
  *
  * @author Los chambeadores
  */
@@ -17,14 +21,24 @@ public class VentanaJuego extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaJuego.class.getName());
 
-    /** Solo se puede marcar una opción a la vez. */
+    /**
+     * Solo se puede marcar una opción a la vez.
+     */
     private final ButtonGroup grpOpciones = new ButtonGroup();
     private final JToggleButton[] opciones;
+    private final VentanaInicio ventanaInicio;
+    private final Cliente cliente;
+    private boolean actualizando = true;
+    private int rondaActual = -1;
 
     /**
      * Creates new form VentanaJuego
      */
-    public VentanaJuego() {
+    public VentanaJuego(VentanaInicio ventanaInicio, Cliente cliente) {
+
+        this.ventanaInicio = ventanaInicio;
+        this.cliente = cliente;
+
         initComponents();
         opciones = new JToggleButton[]{btnOpcionA, btnOpcionB, btnOpcionC, btnOpcionD};
         for (JToggleButton op : opciones) {
@@ -33,9 +47,197 @@ public class VentanaJuego extends javax.swing.JFrame {
         }
         efectoHover(btnConfirmar);
         setLocationRelativeTo(null);
+        btnConfirmar.setEnabled(false);
+
+        lblTiempo.setText("--");
+
+        lblPregunta.setText("Cargando pregunta...");
+
+        lblInstruccion.setText(
+                "Selecciona una respuesta y confirmala");
+
+        addWindowListener(new java.awt.event.WindowAdapter() {
+
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+
+                actualizando = false;
+
+                ventanaInicio.setVisible(true);
+            }
+        });
+
+        programarActualizacion();
+    }
+private void actualizar() {
+
+    try {
+
+        List<String[]> vista = cliente.consultarVista();
+
+        String[] estado = vista.get(0);
+
+        List<String[]> jugadores =
+                cliente.jugadoresDeVista(vista);
+
+        if (estado[6].equals("FINALIZADA")) {
+
+            String ganador = cliente.obtenerGanador();
+
+            actualizando = false;
+
+            VentanaResultados resultados =
+                    new VentanaResultados(
+                            ventanaInicio,
+                            ganador,
+                            cliente.ordenarPuntos(jugadores));
+
+            resultados.setVisible(true);
+
+            dispose();
+
+            return;
+        }
+
+        if (!estado[6].equals("JUGANDO")) {
+
+            return;
+        }
+
+        String[] pregunta = vista.get(1);
+
+        int ronda = Integer.parseInt(pregunta[0]);
+
+        if (rondaActual != ronda) {
+
+            rondaActual = ronda;
+
+            grpOpciones.clearSelection();
+
+            lblNumPregunta.setText(
+                    "PREGUNTA " + (ronda + 1));
+
+            lblPregunta.setText(pregunta[1]);
+
+            btnOpcionA.setText("A     " + pregunta[2]);
+            btnOpcionB.setText("B     " + pregunta[3]);
+            btnOpcionC.setText("C     " + pregunta[4]);
+            btnOpcionD.setText("D     " + pregunta[5]);
+
+            lblInstruccion.setText(
+                    "Selecciona una respuesta y confirmala");
+        }
+
+        lblRonda.setText("Ronda " + (ronda + 1)
+                + " de " + estado[3]);
+
+        lblCategoria.setText(estado[2]);
+
+        barraRondas.setMaximum(
+                Integer.parseInt(estado[3]));
+
+        barraRondas.setValue(ronda + 1);
+
+        int recibidas = 0;
+
+        boolean respondio = false;
+
+        for (String[] jugador : jugadores) {
+
+            if (jugador[3].equals("true")) {
+
+                recibidas++;
+
+                if (jugador[0].equalsIgnoreCase(
+                        cliente.getNombre())) {
+
+                    respondio = true;
+                }
+            }
+        }
+
+        lblRecibidas.setText("Respuestas recibidas: "
+                + recibidas + " / " + jugadores.size());
+
+        btnConfirmar.setEnabled(!respondio);
+
+        for (JToggleButton opcion : opciones) {
+
+            opcion.setEnabled(!respondio);
+        }
+
+        pnlListaPuntos.removeAll();
+
+        int posicion = 1;
+
+        for (String[] jugador
+                : cliente.ordenarPuntos(jugadores)) {
+
+            agregarFilaPuntaje(
+                    posicion,
+                    jugador[0],
+                    Integer.parseInt(jugador[1]),
+                    jugador[0].equalsIgnoreCase(
+                            cliente.getNombre()));
+
+            posicion++;
+        }
+
+        pnlListaPuntos.revalidate();
+        pnlListaPuntos.repaint();
+
+        lblEnVivo.setText("En vivo");
+
+    } catch (IOException | IllegalArgumentException ex) {
+
+        lblEnVivo.setText("Sin conexion");
+
+        btnConfirmar.setEnabled(false);
+    }
+}
+
+private void programarActualizacion() {
+
+    if (!actualizando) {
+
+        return;
     }
 
-    /** La opción elegida se marca con borde blanco y un ✔, como en el diseño. */
+    Thread hilo = new Thread(new Runnable() {
+
+        @Override
+        public void run() {
+
+            try {
+
+                Thread.sleep(1000);
+
+                java.awt.EventQueue.invokeLater(new Runnable() {
+
+                    @Override
+                    public void run() {
+
+                        if (actualizando) {
+
+                            actualizar();
+
+                            programarActualizacion();
+                        }
+                    }
+                });
+
+            } catch (InterruptedException ex) {
+
+                System.out.println(ex.getMessage());
+            }
+        }
+    });
+
+    hilo.start();
+}
+    /**
+     * La opción elegida se marca con borde blanco y un ✔, como en el diseño.
+     */
     private void marcarSeleccion() {
         for (JToggleButton op : opciones) {
             String texto = op.getText().replace("   ✔", "");
@@ -52,8 +254,8 @@ public class VentanaJuego extends javax.swing.JFrame {
     }
 
     /**
-     * Agrega una fila al marcador "Puntuaciones" (dentro de pnlListaPuntos).
-     * El back la llama por cada jugador, en orden; antes de redibujar se puede
+     * Agrega una fila al marcador "Puntuaciones" (dentro de pnlListaPuntos). El
+     * back la llama por cada jugador, en orden; antes de redibujar se puede
      * limpiar con pnlListaPuntos.removeAll().
      */
     public void agregarFilaPuntaje(int posicion, String nombre, int puntos, boolean esPropia) {
@@ -84,7 +286,9 @@ public class VentanaJuego extends javax.swing.JFrame {
         pnlListaPuntos.repaint();
     }
 
-    /** Aclara un poco el botón al pasar el mouse. */
+    /**
+     * Aclara un poco el botón al pasar el mouse.
+     */
     private void efectoHover(javax.swing.AbstractButton... botones) {
         for (javax.swing.AbstractButton boton : botones) {
             boton.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -328,7 +532,57 @@ public class VentanaJuego extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmarActionPerformed
-        // TODO back: enviar la opción seleccionada (btnOpcionA..D)
+         String respuesta = "";
+
+    if (btnOpcionA.isSelected()) {
+
+        respuesta = "A";
+
+    } else if (btnOpcionB.isSelected()) {
+
+        respuesta = "B";
+
+    } else if (btnOpcionC.isSelected()) {
+
+        respuesta = "C";
+
+    } else if (btnOpcionD.isSelected()) {
+
+        respuesta = "D";
+    }
+
+    if (respuesta.isEmpty()) {
+
+        JOptionPane.showMessageDialog(this,
+                "Seleccione una respuesta.");
+
+        return;
+    }
+
+    try {
+
+        String resultado =
+                cliente.responder(rondaActual, respuesta);
+
+        btnConfirmar.setEnabled(false);
+
+        JOptionPane.showMessageDialog(this, resultado);
+
+        if (actualizando) {
+
+            actualizar();
+        }
+
+    } catch (IOException | IllegalArgumentException ex) {
+
+        JOptionPane.showMessageDialog(this,
+                ex.getMessage());
+
+        if (actualizando) {
+
+            actualizar();
+        }
+    }
     }//GEN-LAST:event_btnConfirmarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
