@@ -39,6 +39,58 @@ public class VentanaResultados extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
+    public void mostrarMensaje(String mensaje, String titulo, int tipo) {
+        javax.swing.JOptionPane.showMessageDialog(this, mensaje, titulo, tipo);
+    }
+
+    public javax.swing.JButton getBtnVolverInicio() {
+        return btnVolverInicio;
+    }
+
+    public javax.swing.JButton getBtnJugarOtraVez() {
+        return btnJugarOtraVez;
+    }
+
+    public javax.swing.JLabel getLblGanador() {
+        return lblGanador;
+    }
+
+    public javax.swing.JLabel getLblNombre1() {
+        return lblNombre1;
+    }
+
+    public javax.swing.JLabel getLblNombre2() {
+        return lblNombre2;
+    }
+
+    public javax.swing.JLabel getLblNombre3() {
+        return lblNombre3;
+    }
+
+    public javax.swing.JLabel getLblPuntos1() {
+        return lblPuntos1;
+    }
+
+    public javax.swing.JLabel getLblPuntos2() {
+        return lblPuntos2;
+    }
+
+    public javax.swing.JLabel getLblPuntos3() {
+        return lblPuntos3;
+    }
+
+    public javax.swing.JPanel getPnlPuesto2() {
+        return pnlPuesto2;
+    }
+
+    public javax.swing.JPanel getPnlPuesto3() {
+        return pnlPuesto3;
+    }
+
+    public javax.swing.table.DefaultTableModel getModeloTabla() {
+        return (javax.swing.table.DefaultTableModel) tblRanking.getModel();
+    }
+
     /** Ancho, color, fuente y alineación de una columna del ranking. */
     private void columna(int indice, int ancho, java.awt.Color color, int estilo, int tamano, int alineacion) {
         javax.swing.table.TableColumn col = tblRanking.getColumnModel().getColumn(indice);

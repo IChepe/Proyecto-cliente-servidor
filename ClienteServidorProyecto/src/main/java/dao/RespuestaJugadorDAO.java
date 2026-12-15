@@ -16,8 +16,8 @@ import model.RespuestaJugador;
 public class RespuestaJugadorDAO {
 
     public boolean insertar(RespuestaJugador resp) throws SQLException {
-        String sql = "INSERT INTO respuestas_jugadores (id_sala, id_jugador_sala, id_pregunta, opcion_elegida, es_correcta, puntos_obtenidos) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO respuestas_jugadores (id_sala, id_jugador_sala, id_pregunta, numero_ronda, opcion_elegida, es_correcta, puntos_obtenidos) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection cn = ConexionBD.obtenerConexion();
              PreparedStatement ps = cn.prepareStatement(sql)) {
@@ -25,9 +25,10 @@ public class RespuestaJugadorDAO {
             ps.setInt(1, resp.getIdSala());
             ps.setInt(2, resp.getIdJugadorSala());
             ps.setInt(3, resp.getIdPregunta());
-            ps.setString(4, resp.getOpcionElegida());
-            ps.setBoolean(5, resp.isEsCorrecta());
-            ps.setInt(6, resp.getPuntosObtenidos());
+            ps.setInt(4, resp.getNumeroRonda());
+            ps.setString(5, resp.getOpcionElegida());
+            ps.setBoolean(6, resp.isEsCorrecta());
+            ps.setInt(7, resp.getPuntosObtenidos());
 
             return ps.executeUpdate() > 0;
         }

@@ -3,18 +3,21 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package controller;
+import dao.HistorialPartidaDAO;
 import dao.JugadorSalaDAO;
 import dao.PreguntaDAO;
+import dao.RespuestaJugadorDAO;
 import dao.SalaDAO;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
+import model.HistorialPartida;
 import model.JugadorSala;
 import model.Pregunta;
+import model.RespuestaJugador;
 import model.Sala;
 import view.VentanaInicio;
 import view.VentanaJuego;
@@ -36,6 +39,8 @@ public class PartidaController implements ActionListener {
     private final SalaDAO salaDAO;
     private final JugadorSalaDAO jugadorSalaDAO;
     private final PreguntaDAO preguntaDAO;
+    private final RespuestaJugadorDAO respuestaDAO = new RespuestaJugadorDAO();
+    private final HistorialPartidaDAO historialDAO = new HistorialPartidaDAO();
 
     private List<Pregunta> preguntasPartida;
     private int indicePreguntaActual;
@@ -78,12 +83,9 @@ public class PartidaController implements ActionListener {
 
     private void cargarPreguntasYArrancar() {
         try {
-            List<Pregunta> disponibles;
-            if (sala != null && sala.getIdCategoria() != null && sala.getIdCategoria() > 0) {
-                disponibles = preguntaDAO.listarPorCategoria(sala.getIdCategoria());
-            } else {
-                disponibles = preguntaDAO.listarTodos();
-            }
+            //Con el id de la sala como semilla, todos los jugadores reciben las mismas preguntas
+            List<Pregunta> disponibles = preguntaDAO.obtenerPreguntasParaPartida(
+                    sala.getIdCategoria(), sala.getCantidadPreguntas(), sala.getIdSala());
 
             if (disponibles.isEmpty()) {
                 vistaJuego.mostrarMensaje(
@@ -94,11 +96,7 @@ public class PartidaController implements ActionListener {
                 return;
             }
 
-            Collections.shuffle(disponibles);
-            int limite = sala != null
-                    ? Math.min(sala.getCantidadPreguntas(), disponibles.size())
-                    : disponibles.size();
-            this.preguntasPartida = disponibles.subList(0, limite);
+            this.preguntasPartida = disponibles;
 
             vistaJuego.getBarraRondas().setMinimum(0);
             vistaJuego.getBarraRondas().setMaximum(preguntasPartida.size());
@@ -262,6 +260,8 @@ public class PartidaController implements ActionListener {
             }
         }
 
+        guardarRespuesta(actual, esCorrecta, puntosGanados);
+
         int totalJugadores = jugadoresSala != null ? jugadoresSala.size() : 1;
         vistaJuego.getLblRecibidas().setText("Respuestas recibidas: " + totalJugadores + " / " + totalJugadores);
 
@@ -273,6 +273,32 @@ public class PartidaController implements ActionListener {
         avanzarSiguientePregunta();
     }
 
+    //Guarda la respuesta de esta ronda en respuestas_jugadores
+    private void guardarRespuesta(Pregunta actual, boolean esCorrecta, int puntosGanados) {
+        //Si se acabó el tiempo sin escoger nada no hay opción que guardar (opcion_elegida es NOT NULL)
+        if (opcionSeleccionada == null || jugadorActual == null) {
+            return;
+        }
+
+        RespuestaJugador respuesta = new RespuestaJugador();
+        respuesta.setIdSala(sala.getIdSala());
+        respuesta.setIdJugadorSala(jugadorActual.getIdJugadorSala());
+        respuesta.setIdPregunta(actual.getIdPregunta());
+        respuesta.setNumeroRonda(indicePreguntaActual + 1);
+        respuesta.setOpcionElegida(opcionSeleccionada);
+        respuesta.setEsCorrecta(esCorrecta);
+        respuesta.setPuntosObtenidos(puntosGanados);
+
+        try {
+            respuestaDAO.insertar(respuesta);
+        } catch (SQLException ex) {
+            vistaJuego.mostrarMensaje(
+                    "No se pudo guardar la respuesta: " + ex.getMessage(),
+                    "Error SQL",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
     private void avanzarSiguientePregunta() {
         indicePreguntaActual++;
         mostrarPreguntaActual();
@@ -281,20 +307,45 @@ public class PartidaController implements ActionListener {
     private void finalizarPartida() {
         detenerTemporizador();
         try {
-            if (sala != null) {
-                salaDAO.actualizarEstado(sala.getIdSala(), Sala.ESTADO_FINALIZADA);
-            }
+            salaDAO.actualizarEstado(sala.getIdSala(), Sala.ESTADO_FINALIZADA);
+            guardarHistorial();
         } catch (SQLException ex) {
             vistaJuego.mostrarMensaje(
-                    "Aviso al cerrar la sala: " + ex.getMessage(),
+                    "Aviso al cerrar la partida: " + ex.getMessage(),
                     "Error SQL",
                     JOptionPane.WARNING_MESSAGE);
         }
 
         vistaJuego.dispose();
         VentanaResultados vistaResultados = new VentanaResultados();
+        new ResultadosController(vistaResultados, vistaInicio, sala, jugadorActual,
+                salaDAO, jugadorSalaDAO, preguntaDAO);
         vistaResultados.setLocationRelativeTo(null);
         vistaResultados.setVisible(true);
+    }
+
+    //Cada jugador guarda su propia fila en historial_partidas (así no se repiten)
+    private void guardarHistorial() throws SQLException {
+        if (jugadorActual == null) {
+            return;
+        }
+
+        //listarPorSala ya viene ordenado por puntaje de mayor a menor
+        List<JugadorSala> ranking = jugadorSalaDAO.listarPorSala(sala.getIdSala());
+        int posicion = 1;
+        for (JugadorSala j : ranking) {
+            if (j.getIdJugadorSala() == jugadorActual.getIdJugadorSala()) {
+                break;
+            }
+            posicion++;
+        }
+
+        HistorialPartida historial = new HistorialPartida();
+        historial.setIdSala(sala.getIdSala());
+        historial.setNombreJugador(jugadorActual.getNombreJugador());
+        historial.setPosicion(posicion);
+        historial.setPuntajeFinal(jugadorActual.getPuntaje());
+        historialDAO.insertar(historial);
     }
 
     private void finalizarYVolverInicio() {

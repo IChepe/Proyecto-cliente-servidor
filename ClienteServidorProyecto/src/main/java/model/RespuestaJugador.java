@@ -14,6 +14,7 @@ public class RespuestaJugador {
     private int idSala;
     private int idJugadorSala;
     private int idPregunta;
+    private int numeroRonda;
     private String opcionElegida;
     private boolean esCorrecta;
     private int puntosObtenidos;
@@ -22,11 +23,12 @@ public class RespuestaJugador {
     }
 
     public RespuestaJugador(int idRespuesta, int idSala, int idJugadorSala, int idPregunta,
-            String opcionElegida, boolean esCorrecta, int puntosObtenidos) {
+            int numeroRonda, String opcionElegida, boolean esCorrecta, int puntosObtenidos) {
         this.idRespuesta = idRespuesta;
         this.idSala = idSala;
         this.idJugadorSala = idJugadorSala;
         this.idPregunta = idPregunta;
+        this.numeroRonda = numeroRonda;
         this.opcionElegida = opcionElegida;
         this.esCorrecta = esCorrecta;
         this.puntosObtenidos = puntosObtenidos;
@@ -62,6 +64,14 @@ public class RespuestaJugador {
 
     public void setIdPregunta(int idPregunta) {
         this.idPregunta = idPregunta;
+    }
+
+    public int getNumeroRonda() {
+        return numeroRonda;
+    }
+
+    public void setNumeroRonda(int numeroRonda) {
+        this.numeroRonda = numeroRonda;
     }
 
     public String getOpcionElegida() {

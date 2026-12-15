@@ -57,7 +57,12 @@ public class PreguntaDAO {
         return lista;
     }
 
-    public List<Pregunta> obtenerPreguntasParaPartida(Integer idCategoria, int limite) throws SQLException {
+    /**
+     * Preguntas al azar para una partida. La "semilla" (el id de la sala) hace que
+     * RAND(semilla) dé siempre el mismo orden, así todos los jugadores de la sala
+     * reciben las mismas preguntas en el mismo orden.
+     */
+    public List<Pregunta> obtenerPreguntasParaPartida(Integer idCategoria, int limite, int semilla) throws SQLException {
         List<Pregunta> lista = new ArrayList<>();
         String sql;
 
@@ -66,24 +71,26 @@ public class PreguntaDAO {
                     + "p.enunciado, p.opcion_a, p.opcion_b, p.opcion_c, p.opcion_d, p.respuesta_correcta "
                     + "FROM preguntas p "
                     + "LEFT JOIN categorias c ON p.id_categoria = c.id_categoria "
-                    + "ORDER BY RAND() LIMIT ?";
+                    + "ORDER BY RAND(?), p.id_pregunta LIMIT ?";
         } else {
             sql = "SELECT p.id_pregunta, p.id_categoria, c.nombre AS nombre_categoria, "
                     + "p.enunciado, p.opcion_a, p.opcion_b, p.opcion_c, p.opcion_d, p.respuesta_correcta "
                     + "FROM preguntas p "
                     + "LEFT JOIN categorias c ON p.id_categoria = c.id_categoria "
                     + "WHERE p.id_categoria = ? "
-                    + "ORDER BY RAND() LIMIT ?";
+                    + "ORDER BY RAND(?), p.id_pregunta LIMIT ?";
         }
 
         try (Connection cn = ConexionBD.obtenerConexion();
              PreparedStatement ps = cn.prepareStatement(sql)) {
 
             if (idCategoria == null) {
-                ps.setInt(1, limite);
+                ps.setInt(1, semilla);
+                ps.setInt(2, limite);
             } else {
                 ps.setInt(1, idCategoria);
-                ps.setInt(2, limite);
+                ps.setInt(2, semilla);
+                ps.setInt(3, limite);
             }
 
             try (ResultSet rs = ps.executeQuery()) {

@@ -5,6 +5,7 @@
 package model;
 
 /**
+ * Una fila de historial_partidas: cómo terminó un jugador en una partida.
  *
  * @author gabri
  */
@@ -12,24 +13,19 @@ public class HistorialPartida {
 
     private int idHistorial;
     private int idSala;
-    private String pinSala;
-    private String nombreSala;
-    private String ganadorNombre;
-    private int ganadorPuntos;
-    private int totalJugadores;
+    private String nombreJugador;
+    private int posicion;
+    private int puntajeFinal;
 
     public HistorialPartida() {
     }
 
-    public HistorialPartida(int idHistorial, int idSala, String pinSala, String nombreSala,
-            String ganadorNombre, int ganadorPuntos, int totalJugadores) {
+    public HistorialPartida(int idHistorial, int idSala, String nombreJugador, int posicion, int puntajeFinal) {
         this.idHistorial = idHistorial;
         this.idSala = idSala;
-        this.pinSala = pinSala;
-        this.nombreSala = nombreSala;
-        this.ganadorNombre = ganadorNombre;
-        this.ganadorPuntos = ganadorPuntos;
-        this.totalJugadores = totalJugadores;
+        this.nombreJugador = nombreJugador;
+        this.posicion = posicion;
+        this.puntajeFinal = puntajeFinal;
     }
 
     public int getIdHistorial() {
@@ -48,43 +44,27 @@ public class HistorialPartida {
         this.idSala = idSala;
     }
 
-    public String getPinSala() {
-        return pinSala;
+    public String getNombreJugador() {
+        return nombreJugador;
     }
 
-    public void setPinSala(String pinSala) {
-        this.pinSala = pinSala;
+    public void setNombreJugador(String nombreJugador) {
+        this.nombreJugador = nombreJugador;
     }
 
-    public String getNombreSala() {
-        return nombreSala;
+    public int getPosicion() {
+        return posicion;
     }
 
-    public void setNombreSala(String nombreSala) {
-        this.nombreSala = nombreSala;
+    public void setPosicion(int posicion) {
+        this.posicion = posicion;
     }
 
-    public String getGanadorNombre() {
-        return ganadorNombre;
+    public int getPuntajeFinal() {
+        return puntajeFinal;
     }
 
-    public void setGanadorNombre(String ganadorNombre) {
-        this.ganadorNombre = ganadorNombre;
-    }
-
-    public int getGanadorPuntos() {
-        return ganadorPuntos;
-    }
-
-    public void setGanadorPuntos(int ganadorPuntos) {
-        this.ganadorPuntos = ganadorPuntos;
-    }
-
-    public int getTotalJugadores() {
-        return totalJugadores;
-    }
-
-    public void setTotalJugadores(int totalJugadores) {
-        this.totalJugadores = totalJugadores;
+    public void setPuntajeFinal(int puntajeFinal) {
+        this.puntajeFinal = puntajeFinal;
     }
 }
