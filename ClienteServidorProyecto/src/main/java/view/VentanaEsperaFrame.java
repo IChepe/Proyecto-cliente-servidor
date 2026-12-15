@@ -99,6 +99,10 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
         return tblListaConectados;
     }
 
+    public javax.swing.table.DefaultTableModel getModeloTabla() {
+        return (javax.swing.table.DefaultTableModel) tblListaConectados.getModel();
+    }
+
     /** Encabezado morado, filas altas y sin líneas verticales, como en el diseño. */
     private void estilizarTabla(javax.swing.JTable tabla, javax.swing.JScrollPane scroll, int altoFila, int altoEncabezado) {
         tabla.setRowHeight(altoFila);

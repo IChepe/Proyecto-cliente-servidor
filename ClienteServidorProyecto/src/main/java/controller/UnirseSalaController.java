@@ -168,12 +168,9 @@ public class UnirseSalaController {
     }
 
     private boolean esPinValido(String pin) {
-        if (pin.length() != 6) {
-            return false;
-        }
         try {
-            Integer.parseInt(pin);
-            return true;
+            int numero = Integer.parseInt(pin);
+            return numero >= 100000 && numero <= 999999;
         } catch (NumberFormatException ex) {
             return false;
         }

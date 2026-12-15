@@ -240,12 +240,11 @@ public class GestionPreguntasController {
         }
 
         if (pregunta == null) {
-            Categoria cat = categoriaSeleccionada();
-            if (cat != null) {
-                dialogo.getCmbCategoria().setSelectedIndex(categorias.indexOf(cat));
+            int indiceLista = view.getLstCategorias().getSelectedIndex();
+            if (indiceLista > 0) {
+                dialogo.getCmbCategoria().setSelectedIndex(indiceLista - 1);
             }
         } else {
-            dialogo.setTitle("Editar pregunta");
             dialogo.getLblTitulo().setText("Editar pregunta");
             for (int i = 0; i < categorias.size(); i++) {
                 if (categorias.get(i).getIdCategoria() == pregunta.getIdCategoria()) {

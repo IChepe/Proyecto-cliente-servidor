@@ -33,7 +33,7 @@ public class ServidorKahoot {
         while (true) {
             try {
                 Socket s = ss.accept();
-                System.out.println("Cliente conectado desde " + s.getInetAddress().getHostAddress());
+                System.out.println("Cliente " + numeroCliente + " conectado");
 
                 Thread hilo = new Thread(new HiloCliente(s, gestor), "Cliente-" + numeroCliente);
                 numeroCliente++;

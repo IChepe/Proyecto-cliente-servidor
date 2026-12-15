@@ -232,7 +232,7 @@ public class SalaController implements EscuchaServidor {
             vistaEspera.getBarraProgreso().setValue(cantidad);
         }
 
-        DefaultTableModel modelo = (DefaultTableModel) vistaEspera.getTblListaConectados().getModel();
+        DefaultTableModel modelo = vistaEspera.getModeloTabla();
         modelo.setRowCount(0);
 
         int listosCount = 0;

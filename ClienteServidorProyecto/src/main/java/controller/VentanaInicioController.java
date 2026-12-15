@@ -51,11 +51,7 @@ public class VentanaInicioController {
 
     public void verificarConexionBaseDatos() {
         try (Connection cn = ConexionBD.obtenerConexion()) {
-            if (cn != null && !cn.isClosed()) {
-                vistaInicio.getLblEstadoServidor().setText("Conectado a kahoot_db");
-            } else {
-                vistaInicio.getLblEstadoServidor().setText("Sin conexión a kahoot_db");
-            }
+            vistaInicio.getLblEstadoServidor().setText("Conectado a kahoot_db");
         } catch (SQLException ex) {
             vistaInicio.getLblEstadoServidor().setText("Error de conexión a kahoot_db");
         }

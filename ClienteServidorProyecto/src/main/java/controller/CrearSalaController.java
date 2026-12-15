@@ -109,9 +109,9 @@ public class CrearSalaController {
         int tiempoPorPregunta;
 
         try {
-            maxJugadores = Integer.parseInt(maxObj.toString().trim().split("\\s+")[0]);
-            cantidadPreguntas = Integer.parseInt(cantObj.toString().trim().split("\\s+")[0]);
-            tiempoPorPregunta = Integer.parseInt(tiempoObj.toString().trim().split("\\s+")[0]);
+            maxJugadores = Integer.parseInt(maxObj.toString().trim().split(" ")[0]);
+            cantidadPreguntas = Integer.parseInt(cantObj.toString().trim().split(" ")[0]);
+            tiempoPorPregunta = Integer.parseInt(tiempoObj.toString().trim().split(" ")[0]);
         } catch (NumberFormatException ex) {
             vistaCrearSala.mostrarMensaje(
                     "Las opciones seleccionadas no son válidas.",
