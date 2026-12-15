@@ -8,7 +8,7 @@ package view;
  * Diálogo modal que avisa que se perdió la conexión con el servidor (HU-10).
  * Solo interfaz: la lógica de cada botón la conecta el equipo de back.
  *
- * @author Los chambeadores
+ * @author Grupo 4
  */
 public class DialogErrorConexion extends javax.swing.JDialog {
 

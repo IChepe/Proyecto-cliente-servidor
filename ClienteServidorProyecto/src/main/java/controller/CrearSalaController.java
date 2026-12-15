@@ -9,18 +9,20 @@ import dao.PreguntaDAO;
 import dao.SalaDAO;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 import javax.swing.JOptionPane;
 import model.Categoria;
 import model.JugadorSala;
 import model.Sala;
+import red.ConexionServidor;
 import view.CrearSalaframe;
 import view.VentanaEsperaFrame;
 import view.VentanaInicio;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class CrearSalaController implements ActionListener {
 
@@ -157,7 +159,18 @@ public class CrearSalaController implements ActionListener {
                 return;
             }
 
-            //El PIN de 6 dígitos lo genera SalaDAO al insertar
+            ConexionServidor conexion = new ConexionServidor();
+            try {
+                conexion.conectar();
+            } catch (IOException ex) {
+                vistaCrearSala.mostrarMensaje(
+                        "No se pudo conectar al servidor del juego (" + ConexionServidor.IP_SERVIDOR + "). "
+                        + "Verifica que ServidorKahoot esté corriendo.",
+                        "Sin servidor",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             Sala sala = new Sala();
             sala.setNombreSala(nombreSala);
             sala.setIdCategoria(idCategoria);
@@ -168,6 +181,7 @@ public class CrearSalaController implements ActionListener {
 
             Sala salaGuardada = salaDAO.insertarYRetornar(sala);
             if (salaGuardada == null || salaGuardada.getIdSala() <= 0) {
+                conexion.cerrar();
                 vistaCrearSala.mostrarMensaje(
                         "No se pudo registrar la sala en kahoot_db.",
                         "Error al guardar",
@@ -182,7 +196,13 @@ public class CrearSalaController implements ActionListener {
             anfitrion.setListo(true);
             anfitrion.setPuntaje(0);
 
-            JugadorSala anfitrionGuardado = jugadorSalaDAO.insertarYRetornar(anfitrion);
+            JugadorSala anfitrionGuardado;
+            try {
+                anfitrionGuardado = jugadorSalaDAO.insertarYRetornar(anfitrion);
+            } catch (SQLException ex) {
+                conexion.cerrar();
+                throw ex;
+            }
 
             vistaCrearSala.dispose();
             if (vistaInicio != null) {
@@ -197,7 +217,8 @@ public class CrearSalaController implements ActionListener {
                     anfitrionGuardado,
                     salaDAO,
                     jugadorSalaDAO,
-                    preguntaDAO);
+                    preguntaDAO,
+                    conexion);
             espera.setLocationRelativeTo(null);
             espera.setVisible(true);
 

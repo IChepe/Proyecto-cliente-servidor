@@ -6,7 +6,7 @@ package model;
 
 /**
  *
- * @author striv
+ * @author Grupo 4
  */
 public class Pregunta {
 

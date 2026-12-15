@@ -6,7 +6,7 @@ package controller;
 
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class CategoriaController {
     

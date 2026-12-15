@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import model.RespuestaJugador;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class RespuestaJugadorDAO {
 

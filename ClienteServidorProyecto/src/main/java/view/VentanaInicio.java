@@ -16,7 +16,7 @@ import javax.swing.JTextField;
  * Igual que mainFrame del Caso de Estudio: recibe los gestores desde el main
  * y les pide a ellos crear la sala.
  *
- * @author Los chambeadores
+ * @author Grupo 4
  */
 public class VentanaInicio extends javax.swing.JFrame {
     public VentanaInicio() {

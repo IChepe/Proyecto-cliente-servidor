@@ -13,7 +13,7 @@ import java.sql.Types;
 import model.Sala;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class SalaDAO {
 
@@ -136,7 +136,6 @@ public class SalaDAO {
         String sqlExiste = "SELECT 1 FROM salas WHERE pin = ? LIMIT 1";
 
         for (int intento = 0; intento < 100; intento++) {
-            // Genera un número entero de 6 cifras (100000 a 999999)
             int numero = 100_000 + random.nextInt(900_000);
             String pinSeisNumeros = String.valueOf(numero);
 

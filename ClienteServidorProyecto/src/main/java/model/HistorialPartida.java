@@ -5,9 +5,8 @@
 package model;
 
 /**
- * Una fila de historial_partidas: cómo terminó un jugador en una partida.
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class HistorialPartida {
 

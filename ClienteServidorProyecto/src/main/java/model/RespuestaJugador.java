@@ -6,7 +6,7 @@ package model;
 
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class RespuestaJugador {
 

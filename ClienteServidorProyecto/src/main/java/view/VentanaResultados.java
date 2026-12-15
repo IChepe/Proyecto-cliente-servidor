@@ -8,7 +8,7 @@ package view;
  * Ganador, podio y tabla final de la partida (HU-09).
  * Solo interfaz: la lógica de cada botón la conecta el equipo de back.
  *
- * @author Los chambeadores
+ * @author Grupo 4
  */
 public class VentanaResultados extends javax.swing.JFrame {
 

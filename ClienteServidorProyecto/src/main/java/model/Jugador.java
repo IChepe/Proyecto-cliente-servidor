@@ -5,7 +5,7 @@
 package model;
 /**
  *
- * @author striv
+ * @author Grupo 4
  */
 public class Jugador {
  private String nombre;

@@ -8,7 +8,7 @@ package view;
  * Diálogo modal para unirse a una sala con su PIN (HU-02).
  * Solo interfaz: la lógica de cada botón la conecta el equipo de back.
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class UnirseSalaframe extends javax.swing.JDialog {
 

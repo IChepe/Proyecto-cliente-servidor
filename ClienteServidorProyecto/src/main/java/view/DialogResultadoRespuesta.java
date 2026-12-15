@@ -8,7 +8,7 @@ package view;
  * Diálogo modal que muestra si la respuesta fue correcta (HU-06, HU-07).
  * Solo interfaz: el back decide qué texto mostrar en cada label.
  *
- * @author Los chambeadores
+ * @author Grupo 4
  */
 public class DialogResultadoRespuesta extends javax.swing.JDialog {
 

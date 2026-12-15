@@ -21,13 +21,11 @@ import view.VentanaInicio;
 import view.VentanaResultados;
 
 /**
- * Muestra el ganador, el podio y la tabla final de la partida.
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class ResultadosController {
 
-    //Cada 2 segundos se vuelve a leer el ranking por si otro jugador todavía estaba terminando
     private static final int INTERVALO_ACTUALIZACION_MS = 2000;
 
     private final VentanaResultados view;
@@ -57,6 +55,8 @@ public class ResultadosController {
         timerActualizacion.start();
     }
 
+    // ---------------- Eventos ----------------
+
     private void registrarEventos() {
         view.getBtnVolverInicio().addActionListener(e -> volverInicio());
         view.getBtnJugarOtraVez().addActionListener(e -> jugarOtraVez());
@@ -70,9 +70,10 @@ public class ResultadosController {
         });
     }
 
+    // ---------------- Ranking ----------------
+
     private void cargarRanking() {
         try {
-            //listarPorSala ya viene ordenado por puntaje de mayor a menor
             List<JugadorSala> ranking = jugadorSalaDAO.listarPorSala(sala.getIdSala());
 
             if (ranking.isEmpty()) {
@@ -83,13 +84,11 @@ public class ResultadosController {
             JugadorSala ganador = ranking.get(0);
             view.getLblGanador().setText("Ganador: " + ganador.getNombreJugador() + " con " + ganador.getPuntaje() + " pts");
 
-            //Podio
             view.getLblNombre1().setText(ganador.getNombreJugador());
             view.getLblPuntos1().setText(ganador.getPuntaje() + " pts");
             mostrarPuesto(ranking, 1, view.getLblNombre2(), view.getLblPuntos2(), view.getPnlPuesto2());
             mostrarPuesto(ranking, 2, view.getLblNombre3(), view.getLblPuntos3(), view.getPnlPuesto3());
 
-            //Tabla con todos los jugadores
             view.getModeloTabla().setRowCount(0);
             int posicion = 1;
             for (JugadorSala j : ranking) {
@@ -111,7 +110,6 @@ public class ResultadosController {
         }
     }
 
-    //Si no hay jugador en ese puesto se esconde su columna del podio
     private void mostrarPuesto(List<JugadorSala> ranking, int indice, javax.swing.JLabel lblNombre,
             javax.swing.JLabel lblPuntos, javax.swing.JPanel pnlPuesto) {
         boolean hay = ranking.size() > indice;
@@ -122,6 +120,8 @@ public class ResultadosController {
             lblPuntos.setText(ranking.get(indice).getPuntaje() + " pts");
         }
     }
+
+    // ---------------- Navegación ----------------
 
     private void volverInicio() {
         timerActualizacion.stop();
@@ -136,7 +136,6 @@ public class ResultadosController {
         }
     }
 
-    //Vuelve al inicio y abre directamente el diálogo para crear una sala nueva
     private void jugarOtraVez() {
         volverInicio();
 

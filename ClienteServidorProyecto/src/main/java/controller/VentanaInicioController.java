@@ -19,7 +19,7 @@ import view.VentanaGestionPreguntas;
 import view.VentanaInicio;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class VentanaInicioController implements ActionListener {
 

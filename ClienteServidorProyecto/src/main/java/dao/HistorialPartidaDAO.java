@@ -14,7 +14,7 @@ import java.util.List;
 import model.HistorialPartida;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class HistorialPartidaDAO {
 

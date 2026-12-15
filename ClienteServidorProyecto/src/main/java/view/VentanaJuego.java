@@ -11,7 +11,7 @@ import javax.swing.JToggleButton;
  * Pregunta actual, opciones de respuesta y marcador (HU-05, HU-06, HU-07).
  * Solo interfaz: la lógica de cada botón la conecta el equipo de back.
  *
- * @author Los chambeadores
+ * @author Grupo 4
  */
 public class VentanaJuego extends javax.swing.JFrame {
     public void mostrarMensaje(String mensaje, String titulo, int tipo) {

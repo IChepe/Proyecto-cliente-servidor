@@ -7,7 +7,7 @@ package view;
 /**
  * Diálogo modal para configurar y crear una sala (HU-01).
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class CrearSalaframe extends javax.swing.JDialog {
 

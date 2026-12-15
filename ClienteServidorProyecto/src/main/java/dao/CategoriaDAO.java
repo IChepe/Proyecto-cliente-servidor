@@ -14,7 +14,7 @@ import java.util.List;
 import model.Categoria;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class CategoriaDAO {
     public List<Categoria> listarTodos() throws SQLException {
@@ -33,7 +33,7 @@ public class CategoriaDAO {
             }
         }
         return lista;
-    }//fin del metodo 
+    }
     
     public Categoria buscarPorId(int idCategoria) throws SQLException {
         String sql = "SELECT id_categoria, nombre FROM categorias WHERE id_categoria = ?";
@@ -55,7 +55,6 @@ public class CategoriaDAO {
         }
     }
     
-    //
     public boolean insertar(Categoria categoria) throws SQLException {
         String sql = "INSERT INTO categorias (nombre) VALUES (?)";
 

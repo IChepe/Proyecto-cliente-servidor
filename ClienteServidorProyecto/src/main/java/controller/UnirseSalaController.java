@@ -8,17 +8,19 @@ import dao.PreguntaDAO;
 import dao.SalaDAO;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 import javax.swing.JOptionPane;
 import model.JugadorSala;
 import model.Sala;
+import red.ConexionServidor;
 import view.UnirseSalaframe;
 import view.VentanaEsperaFrame;
 import view.VentanaInicio;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class UnirseSalaController implements ActionListener {
 
@@ -122,6 +124,18 @@ public class UnirseSalaController implements ActionListener {
                 }
             }
 
+            ConexionServidor conexion = new ConexionServidor();
+            try {
+                conexion.conectar();
+            } catch (IOException ex) {
+                vistaUnirse.mostrarMensaje(
+                        "No se pudo conectar al servidor del juego (" + ConexionServidor.IP_SERVIDOR + "). "
+                        + "Verifica que ServidorKahoot esté corriendo.",
+                        "Sin servidor",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             JugadorSala nuevoJugador = new JugadorSala();
             nuevoJugador.setIdSala(sala.getIdSala());
             nuevoJugador.setNombreJugador(nombreJugador);
@@ -129,7 +143,13 @@ public class UnirseSalaController implements ActionListener {
             nuevoJugador.setListo(false);
             nuevoJugador.setPuntaje(0);
 
-            JugadorSala jugadorGuardado = jugadorSalaDAO.insertarYRetornar(nuevoJugador);
+            JugadorSala jugadorGuardado;
+            try {
+                jugadorGuardado = jugadorSalaDAO.insertarYRetornar(nuevoJugador);
+            } catch (SQLException ex) {
+                conexion.cerrar();
+                throw ex;
+            }
 
             vistaUnirse.dispose();
             if (vistaInicio != null) {
@@ -144,7 +164,8 @@ public class UnirseSalaController implements ActionListener {
                     jugadorGuardado,
                     salaDAO,
                     jugadorSalaDAO,
-                    preguntaDAO);
+                    preguntaDAO,
+                    conexion);
             vistaEspera.setLocationRelativeTo(null);
             vistaEspera.setVisible(true);
 

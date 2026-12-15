@@ -6,7 +6,7 @@ package model;
 import java.util.ArrayList;
 /**
  *
- * @author striv
+ * @author Grupo 4
  */
 public class Sala {
 

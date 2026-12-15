@@ -8,7 +8,7 @@ package view;
  * Banco de preguntas: categorías y preguntas (HU-04).
  * Solo interfaz: la lógica de cada botón la conecta el equipo de back.
  *
- * @author Los chambeadores
+ * @author Grupo 4
  */
 public class VentanaGestionPreguntas extends javax.swing.JFrame {
 

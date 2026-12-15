@@ -8,13 +8,13 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 /**
- *la conexion con la base de datos lo mismo con  el profe solo cambia el nomnre 
- * @author gabri
+ *
+ * @author Grupo 4
  */
 public class ConexionBD {
-    private static final String URL = "jdbc:mysql://localhost:3306/kahoot_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC";
+    private static final String URL = "jdbc:mysql://" + red.ConexionServidor.IP_SERVIDOR + ":3306/kahoot_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC";
     private static final String USER = "root";
-    private static final String CLAVE = "root";//esto se cambia dependiendo la pc
+    private static final String CLAVE = "root";
     
     static{
         try{

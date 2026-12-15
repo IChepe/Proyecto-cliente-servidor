@@ -14,7 +14,7 @@ import javax.swing.table.DefaultTableModel;
 /**
  * Sala de espera: PIN de la sala y jugadores conectados (HU-01, HU-03).
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class VentanaEsperaFrame extends javax.swing.JFrame {
 
@@ -43,7 +43,6 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
         columna(tblListaConectados, 2, 130, new java.awt.Color(233, 213, 255), "Segoe UI Symbol", java.awt.Font.BOLD, 12);
         efectoHover(btnCopiarPin, btnSalirSala, btnEstado, btnIniciarP);
 
-        // La X la maneja SalaController (pide confirmación antes de salir)
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
     }

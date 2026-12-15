@@ -19,14 +19,16 @@ import model.JugadorSala;
 import model.Pregunta;
 import model.RespuestaJugador;
 import model.Sala;
+import red.ConexionServidor;
+import red.EscuchaServidor;
 import view.VentanaInicio;
 import view.VentanaJuego;
 import view.VentanaResultados;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
-public class PartidaController implements ActionListener {
+public class PartidaController implements ActionListener, EscuchaServidor {
 
     private static final int PUNTOS_BASE_CORRECTA = 1000;
     private static final int BONUS_MAX_VELOCIDAD = 500;
@@ -39,6 +41,7 @@ public class PartidaController implements ActionListener {
     private final SalaDAO salaDAO;
     private final JugadorSalaDAO jugadorSalaDAO;
     private final PreguntaDAO preguntaDAO;
+    private final ConexionServidor conexion;
     private final RespuestaJugadorDAO respuestaDAO = new RespuestaJugadorDAO();
     private final HistorialPartidaDAO historialDAO = new HistorialPartidaDAO();
 
@@ -48,6 +51,7 @@ public class PartidaController implements ActionListener {
     private int tiempoTotalRonda;
     private String opcionSeleccionada;
     private boolean respuestaConfirmada;
+    private boolean partidaTerminada;
     private Timer temporizador;
 
     public PartidaController(
@@ -58,7 +62,8 @@ public class PartidaController implements ActionListener {
             List<JugadorSala> jugadoresSala,
             SalaDAO salaDAO,
             JugadorSalaDAO jugadorSalaDAO,
-            PreguntaDAO preguntaDAO) {
+            PreguntaDAO preguntaDAO,
+            ConexionServidor conexion) {
         this.vistaJuego = vistaJuego;
         this.vistaInicio = vistaInicio;
         this.sala = sala;
@@ -67,11 +72,16 @@ public class PartidaController implements ActionListener {
         this.salaDAO = salaDAO;
         this.jugadorSalaDAO = jugadorSalaDAO;
         this.preguntaDAO = preguntaDAO;
+        this.conexion = conexion;
         this.indicePreguntaActual = 0;
 
         registrarEventos();
-        cargarPreguntasYArrancar();
+        cargarPreguntas();
+
+        conexion.setEscucha(this);
     }
+
+    // ---------------- Eventos y preguntas ----------------
 
     private void registrarEventos() {
         vistaJuego.getBtnOpcionA().addActionListener(this);
@@ -81,27 +91,17 @@ public class PartidaController implements ActionListener {
         vistaJuego.getBtnConfirmar().addActionListener(this);
     }
 
-    private void cargarPreguntasYArrancar() {
+    private void cargarPreguntas() {
         try {
-            //Con el id de la sala como semilla, todos los jugadores reciben las mismas preguntas
-            List<Pregunta> disponibles = preguntaDAO.obtenerPreguntasParaPartida(
+            preguntasPartida = preguntaDAO.obtenerPreguntasParaPartida(
                     sala.getIdCategoria(), sala.getCantidadPreguntas(), sala.getIdSala());
-
-            if (disponibles.isEmpty()) {
-                vistaJuego.mostrarMensaje(
-                        "No hay preguntas disponibles para iniciar la partida.",
-                        "Sin preguntas",
-                        JOptionPane.WARNING_MESSAGE);
-                finalizarYVolverInicio();
-                return;
-            }
-
-            this.preguntasPartida = disponibles;
 
             vistaJuego.getBarraRondas().setMinimum(0);
             vistaJuego.getBarraRondas().setMaximum(preguntasPartida.size());
-
-            mostrarPreguntaActual();
+            vistaJuego.getLblPregunta().setText("¡Prepárate! La partida está por comenzar...");
+            habilitarOpciones(false);
+            vistaJuego.getBtnConfirmar().setEnabled(false);
+            respuestaConfirmada = true;
         } catch (SQLException ex) {
             vistaJuego.mostrarMensaje(
                     "Error al cargar preguntas de la partida: " + ex.getMessage(),
@@ -111,9 +111,44 @@ public class PartidaController implements ActionListener {
         }
     }
 
+    // ---------------- Mensajes del servidor ----------------
+
+    @Override
+    public void mensajeRecibido(String mensaje) {
+        if (partidaTerminada) {
+            return;
+        }
+        String[] partes = mensaje.split("\\|");
+
+        switch (partes[0]) {
+            case "RONDA":
+                indicePreguntaActual = Integer.parseInt(partes[1]) - 1;
+                mostrarPreguntaActual();
+                break;
+            case "RESPONDIERON":
+                if (Integer.parseInt(partes[1]) == indicePreguntaActual + 1) {
+                    vistaJuego.getLblRecibidas().setText("Respuestas recibidas: " + partes[2] + " / " + partes[3]);
+                }
+                break;
+            case "FIN":
+                finalizarPartida();
+                break;
+            case "DESCONECTADO":
+                vistaJuego.mostrarMensaje(
+                        "Se perdió la conexión con el servidor del juego.",
+                        "Sin servidor",
+                        JOptionPane.ERROR_MESSAGE);
+                finalizarYVolverInicio();
+                break;
+            default:
+                break;
+        }
+    }
+
+    // ---------------- Rondas y temporizador ----------------
+
     private void mostrarPreguntaActual() {
-        if (indicePreguntaActual >= preguntasPartida.size()) {
-            finalizarPartida();
+        if (preguntasPartida == null || indicePreguntaActual >= preguntasPartida.size()) {
             return;
         }
 
@@ -143,9 +178,7 @@ public class PartidaController implements ActionListener {
         int totalJugadores = jugadoresSala != null ? jugadoresSala.size() : 1;
         vistaJuego.getLblRecibidas().setText("Respuestas recibidas: 0 / " + totalJugadores);
 
-        tiempoTotalRonda = sala != null && sala.getTiempoPorPregunta() > 0
-                ? sala.getTiempoPorPregunta()
-                : 20;
+        tiempoTotalRonda = sala.getTiempoPorPregunta() > 0 ? sala.getTiempoPorPregunta() : 20;
         tiempoRestante = tiempoTotalRonda;
         vistaJuego.getLblTiempo().setText(String.valueOf(tiempoRestante));
 
@@ -161,8 +194,6 @@ public class PartidaController implements ActionListener {
                 detenerTemporizador();
                 if (!respuestaConfirmada) {
                     confirmarRespuesta(true);
-                } else {
-                    avanzarSiguientePregunta();
                 }
             }
         });
@@ -174,6 +205,8 @@ public class PartidaController implements ActionListener {
             temporizador.stop();
         }
     }
+
+    // ---------------- Selección de opciones ----------------
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -217,6 +250,8 @@ public class PartidaController implements ActionListener {
         vistaJuego.getBtnOpcionC().setEnabled(habilitar);
         vistaJuego.getBtnOpcionD().setEnabled(habilitar);
     }
+
+    // ---------------- Respuestas ----------------
 
     private void confirmarRespuesta(boolean porTiempoAgotado) {
         if (respuestaConfirmada) {
@@ -262,20 +297,15 @@ public class PartidaController implements ActionListener {
 
         guardarRespuesta(actual, esCorrecta, puntosGanados);
 
-        int totalJugadores = jugadoresSala != null ? jugadoresSala.size() : 1;
-        vistaJuego.getLblRecibidas().setText("Respuestas recibidas: " + totalJugadores + " / " + totalJugadores);
+        conexion.enviar("RESPUESTA|" + sala.getPin() + "|" + (indicePreguntaActual + 1));
 
         String mensajeResultado = esCorrecta
                 ? "¡Correcto! Ganaste +" + puntosGanados + " puntos."
                 : "Respuesta incorrecta o tiempo agotado. Correcta: " + actual.getRespuestaCorrecta() + ".";
         vistaJuego.mostrarMensaje(mensajeResultado, "Resultado de ronda", JOptionPane.INFORMATION_MESSAGE);
-
-        avanzarSiguientePregunta();
     }
 
-    //Guarda la respuesta de esta ronda en respuestas_jugadores
     private void guardarRespuesta(Pregunta actual, boolean esCorrecta, int puntosGanados) {
-        //Si se acabó el tiempo sin escoger nada no hay opción que guardar (opcion_elegida es NOT NULL)
         if (opcionSeleccionada == null || jugadorActual == null) {
             return;
         }
@@ -299,13 +329,12 @@ public class PartidaController implements ActionListener {
         }
     }
 
-    private void avanzarSiguientePregunta() {
-        indicePreguntaActual++;
-        mostrarPreguntaActual();
-    }
+    // ---------------- Fin de la partida ----------------
 
     private void finalizarPartida() {
+        partidaTerminada = true;
         detenerTemporizador();
+        conexion.cerrar();
         try {
             salaDAO.actualizarEstado(sala.getIdSala(), Sala.ESTADO_FINALIZADA);
             guardarHistorial();
@@ -324,13 +353,11 @@ public class PartidaController implements ActionListener {
         vistaResultados.setVisible(true);
     }
 
-    //Cada jugador guarda su propia fila en historial_partidas (así no se repiten)
     private void guardarHistorial() throws SQLException {
         if (jugadorActual == null) {
             return;
         }
 
-        //listarPorSala ya viene ordenado por puntaje de mayor a menor
         List<JugadorSala> ranking = jugadorSalaDAO.listarPorSala(sala.getIdSala());
         int posicion = 1;
         for (JugadorSala j : ranking) {
@@ -349,11 +376,13 @@ public class PartidaController implements ActionListener {
     }
 
     private void finalizarYVolverInicio() {
+        partidaTerminada = true;
         detenerTemporizador();
+        conexion.cerrar();
         vistaJuego.dispose();
         if (vistaInicio != null) {
             vistaInicio.setLocationRelativeTo(null);
             vistaInicio.setVisible(true);
-        } 
+        }
     }
 }

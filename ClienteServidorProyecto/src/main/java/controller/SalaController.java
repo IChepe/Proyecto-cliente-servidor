@@ -16,33 +16,33 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
-import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 import model.JugadorSala;
 import model.Pregunta;
 import model.Sala;
+import red.ConexionServidor;
+import red.EscuchaServidor;
 import view.VentanaEsperaFrame;
 import view.VentanaInicio;
 import view.VentanaJuego;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
-public class SalaController implements ActionListener {
+public class SalaController implements ActionListener, EscuchaServidor {
 
     private static final int MIN_JUGADORES_PARA_INICIAR = 2;
     private static final int MAX_JUGADORES_PERMITIDOS = 8;
-    private static final int INTERVALO_POLLING_MS = 2000;
 
     private final VentanaEsperaFrame vistaEspera;
     private final VentanaInicio vistaInicio;
     private final SalaDAO salaDAO;
     private final JugadorSalaDAO jugadorSalaDAO;
     private final PreguntaDAO preguntaDAO;
+    private final ConexionServidor conexion;
 
     private Sala salaActual;
     private JugadorSala jugadorActual;
-    private Timer timerActualizacion;
     private boolean partidaIniciada;
     private boolean saliendoDeSala;
 
@@ -53,7 +53,8 @@ public class SalaController implements ActionListener {
             JugadorSala jugadorActual,
             SalaDAO salaDAO,
             JugadorSalaDAO jugadorSalaDAO,
-            PreguntaDAO preguntaDAO) {
+            PreguntaDAO preguntaDAO,
+            ConexionServidor conexion) {
         this.vistaEspera = vistaEspera;
         this.vistaInicio = vistaInicio;
         this.salaActual = salaActual;
@@ -61,14 +62,19 @@ public class SalaController implements ActionListener {
         this.salaDAO = salaDAO;
         this.jugadorSalaDAO = jugadorSalaDAO;
         this.preguntaDAO = preguntaDAO;
+        this.conexion = conexion;
         this.partidaIniciada = false;
         this.saliendoDeSala = false;
 
         inicializarVista();
         registrarEventos();
+
+        conexion.setEscucha(this);
+        conexion.enviar("UNIRSE|" + salaActual.getPin() + "|" + (jugadorActual.isEsAnfitrion() ? "1" : "0"));
         refrescarEstadoSala();
-        iniciarPolling();
     }
+
+    // ---------------- Vista y eventos ----------------
 
     private void inicializarVista() {
         if (salaActual != null) {
@@ -111,17 +117,6 @@ public class SalaController implements ActionListener {
         });
     }
 
-    private void iniciarPolling() {
-        timerActualizacion = new Timer(INTERVALO_POLLING_MS, e -> refrescarEstadoSala());
-        timerActualizacion.start();
-    }
-
-    private void detenerPolling() {
-        if (timerActualizacion != null) {
-            timerActualizacion.stop();
-        }
-    }
-
     @Override
     public void actionPerformed(ActionEvent e) {
         Object origen = e.getSource();
@@ -136,6 +131,31 @@ public class SalaController implements ActionListener {
             solicitarSalidaSala();
         }
     }
+
+    // ---------------- Mensajes del servidor ----------------
+
+    @Override
+    public void mensajeRecibido(String mensaje) {
+        if (partidaIniciada || saliendoDeSala) {
+            return;
+        }
+
+        if (mensaje.equals("ACTUALIZAR")) {
+            refrescarEstadoSala();
+        } else if (mensaje.equals("INICIAR")) {
+            try {
+                transicionarAJuego(jugadorSalaDAO.listarPorSala(salaActual.getIdSala()));
+            } catch (SQLException ex) {
+                vistaEspera.mostrarMensaje("Error al iniciar la partida: " + ex.getMessage(), "Error SQL", JOptionPane.ERROR_MESSAGE);
+            }
+        } else if (mensaje.equals("SALA_CERRADA")) {
+            salirPorAviso("El anfitrión cerró la sala.");
+        } else if (mensaje.equals("DESCONECTADO")) {
+            salirPorAviso("Se perdió la conexión con el servidor del juego.");
+        }
+    }
+
+    // ---------------- Acciones del jugador ----------------
 
     private void copiarPinAlPortapapeles() {
         if (salaActual == null || salaActual.getPin() == null) {
@@ -160,7 +180,7 @@ public class SalaController implements ActionListener {
         try {
             jugadorSalaDAO.actualizarEstadoListo(jugadorActual.getIdJugadorSala(), nuevoEstado);
             actualizarTextoBotonListo();
-            refrescarEstadoSala();
+            conexion.enviar("LISTO|" + salaActual.getPin());
         } catch (SQLException ex) {
             jugadorActual.setListo(!nuevoEstado);
             actualizarTextoBotonListo();
@@ -179,6 +199,8 @@ public class SalaController implements ActionListener {
         }
     }
 
+    // ---------------- Lista de jugadores ----------------
+
     public void refrescarEstadoSala() {
         if (salaActual == null || partidaIniciada || saliendoDeSala) {
             return;
@@ -187,13 +209,7 @@ public class SalaController implements ActionListener {
         try {
             Sala salaRefrescada = salaDAO.buscarPorId(salaActual.getIdSala());
             if (salaRefrescada == null) {
-                detenerPolling();
-                saliendoDeSala = true;
-                vistaEspera.mostrarMensaje(
-                        "La sala ya no existe o fue cerrada por el anfitrión.",
-                        "Sala cerrada",
-                        JOptionPane.INFORMATION_MESSAGE);
-                volverAInicio();
+                salirPorAviso("La sala ya no existe.");
                 return;
             }
             this.salaActual = salaRefrescada;
@@ -201,10 +217,6 @@ public class SalaController implements ActionListener {
             List<JugadorSala> jugadores = jugadorSalaDAO.listarPorSala(salaActual.getIdSala());
             sincronizarJugadorActual(jugadores);
             renderizarJugadores(jugadores);
-
-            if (Sala.ESTADO_JUGANDO.equalsIgnoreCase(salaActual.getEstado())) {
-                transicionarAJuego(jugadores);
-            }
         } catch (SQLException ex) {
             vistaEspera.getLblAviso().setText("Error sincronizando sala con kahoot_db");
         }
@@ -271,6 +283,8 @@ public class SalaController implements ActionListener {
         }
     }
 
+    // ---------------- Iniciar partida ----------------
+
     private void iniciarPartidaComoAnfitrion() {
         if (jugadorActual == null || !jugadorActual.isEsAnfitrion()) {
             vistaEspera.mostrarMensaje(
@@ -312,7 +326,9 @@ public class SalaController implements ActionListener {
 
             salaDAO.actualizarEstado(salaActual.getIdSala(), Sala.ESTADO_JUGANDO);
             salaActual.setEstado(Sala.ESTADO_JUGANDO);
-            transicionarAJuego(jugadores);
+
+            conexion.enviar("INICIAR|" + salaActual.getPin() + "|" + salaActual.getCantidadPreguntas()
+                    + "|" + salaActual.getTiempoPorPregunta());
 
         } catch (SQLException ex) {
             vistaEspera.mostrarMensaje(
@@ -335,7 +351,6 @@ public class SalaController implements ActionListener {
             return;
         }
         partidaIniciada = true;
-        detenerPolling();
 
         vistaEspera.dispose();
         VentanaJuego vistaJuego = new VentanaJuego();
@@ -347,10 +362,13 @@ public class SalaController implements ActionListener {
                 new ArrayList<>(jugadores),
                 salaDAO,
                 jugadorSalaDAO,
-                preguntaDAO);
+                preguntaDAO,
+                conexion);
         vistaJuego.setLocationRelativeTo(null);
         vistaJuego.setVisible(true);
     }
+
+    // ---------------- Salir de la sala ----------------
 
     private void solicitarSalidaSala() {
         int respuesta = vistaEspera.pedirConfirmacion(
@@ -363,7 +381,6 @@ public class SalaController implements ActionListener {
         }
 
         saliendoDeSala = true;
-        detenerPolling();
 
         try {
             if (jugadorActual != null) {
@@ -380,6 +397,22 @@ public class SalaController implements ActionListener {
                     JOptionPane.WARNING_MESSAGE);
         }
 
+        conexion.enviar("SALIR|" + salaActual.getPin());
+        conexion.cerrar();
+        volverAInicio();
+    }
+
+    private void salirPorAviso(String motivo) {
+        saliendoDeSala = true;
+        try {
+            if (jugadorActual != null && !jugadorActual.isEsAnfitrion()) {
+                jugadorSalaDAO.eliminarJugador(jugadorActual.getIdJugadorSala());
+            }
+        } catch (SQLException ex) {
+            System.out.println("Aviso al salir de la sala: " + ex.getMessage());
+        }
+        conexion.cerrar();
+        vistaEspera.mostrarMensaje(motivo, "Sala cerrada", JOptionPane.INFORMATION_MESSAGE);
         volverAInicio();
     }
 
@@ -390,5 +423,5 @@ public class SalaController implements ActionListener {
             vistaInicio.setVisible(true);
         }
     }
-    
+
 }

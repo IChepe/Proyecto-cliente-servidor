@@ -12,7 +12,7 @@ import javax.swing.SwingUtilities;
 import view.VentanaInicio;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class ClienteServidorProyecto {
 

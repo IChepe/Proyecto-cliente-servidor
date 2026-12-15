@@ -21,9 +21,8 @@ import view.VentanaGestionPreguntas;
 import view.VentanaInicio;
 
 /**
- * Banco de preguntas: CRUD de categorías y preguntas (mismo patrón que PuestoController).
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class GestionPreguntasController {
 
@@ -34,7 +33,6 @@ public class GestionPreguntasController {
     private final PreguntaDAO preguntaDAO;
     private final CategoriaDAO categoriaDAO;
 
-    //Lo que se muestra en la lista y en la tabla, en el mismo orden
     private List<Categoria> categorias = new ArrayList<>();
     private List<Pregunta> preguntasMostradas = new ArrayList<>();
 
@@ -59,7 +57,6 @@ public class GestionPreguntasController {
         view.getBtnEditar().addActionListener(e -> editarPregunta());
         view.getBtnEliminar().addActionListener(e -> eliminarPregunta());
 
-        //Al escoger una categoría se filtran las preguntas
         view.getLstCategorias().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 cargarPreguntas();
@@ -73,7 +70,6 @@ public class GestionPreguntasController {
             }
         });
 
-        //Si cierran con la X también se vuelve al inicio
         view.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -110,7 +106,6 @@ public class GestionPreguntasController {
         }
     }
 
-    //Devuelve la categoría seleccionada en la lista, o null si es "Todas"
     private Categoria categoriaSeleccionada() {
         int indice = view.getLstCategorias().getSelectedIndex();
         if (indice <= 0) {
@@ -158,7 +153,6 @@ public class GestionPreguntasController {
             view.mostrarMensaje("Categoría eliminada exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
             cargarCategorias();
         } catch (SQLException ex) {
-            //Falla si alguna sala usa esta categoría (fk_sala_categoria)
             view.mostrarMensaje("No se pudo eliminar la categoría (puede que una sala la esté usando): "
                     + ex.getLocalizedMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
@@ -242,7 +236,6 @@ public class GestionPreguntasController {
         }
     }
 
-    //Si pregunta es null se crea una nueva, si no se edita
     private void abrirDialogoPregunta(Pregunta pregunta) {
         if (categorias.isEmpty()) {
             view.mostrarMensaje("Primero crea una categoría", "Información", JOptionPane.INFORMATION_MESSAGE);
@@ -257,7 +250,6 @@ public class GestionPreguntasController {
         }
 
         if (pregunta == null) {
-            //Por defecto la categoría que está seleccionada en la lista
             Categoria cat = categoriaSeleccionada();
             if (cat != null) {
                 dialogo.getCmbCategoria().setSelectedIndex(categorias.indexOf(cat));

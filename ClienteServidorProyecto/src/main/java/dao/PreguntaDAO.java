@@ -14,7 +14,7 @@ import java.util.List;
 import model.Pregunta;
 /**
  *
- * @author gabri
+ * @author Grupo 4
  */
 public class PreguntaDAO {
     public List<Pregunta> listarTodos() throws SQLException {
@@ -57,11 +57,6 @@ public class PreguntaDAO {
         return lista;
     }
 
-    /**
-     * Preguntas al azar para una partida. La "semilla" (el id de la sala) hace que
-     * RAND(semilla) dé siempre el mismo orden, así todos los jugadores de la sala
-     * reciben las mismas preguntas en el mismo orden.
-     */
     public List<Pregunta> obtenerPreguntasParaPartida(Integer idCategoria, int limite, int semilla) throws SQLException {
         List<Pregunta> lista = new ArrayList<>();
         String sql;
