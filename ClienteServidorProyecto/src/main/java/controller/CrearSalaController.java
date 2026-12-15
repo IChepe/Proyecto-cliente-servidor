@@ -17,6 +17,7 @@ import model.Sala;
 import red.ConexionServidor;
 import view.CrearSalaframe;
 import view.VentanaEsperaFrame;
+import view.VentanaGestionPreguntas;
 import view.VentanaInicio;
 /**
  *
@@ -139,10 +140,27 @@ public class CrearSalaController {
             String nombreCategoria = catObj != null ? catObj.toString() : null;
             Integer idCategoria = obtenerIdCategoria(nombreCategoria);
             if (idCategoria == null) {
-                vistaCrearSala.mostrarMensaje(
-                        "Selecciona una categoría. Si no hay, créala en el Banco de preguntas.",
-                        "Validación",
-                        JOptionPane.WARNING_MESSAGE);
+                int respuesta = vistaCrearSala.pedirConfirmacion(
+                        "No hay una categoría seleccionada.\n¿Quieres ir al Banco de preguntas para crear una?",
+                        "Sin categoría",
+                        JOptionPane.YES_NO_OPTION);
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    irABancoDePreguntas();
+                }
+                return;
+            }
+
+            int disponibles = preguntaDAO.listarPorCategoria(idCategoria).size();
+            if (disponibles < cantidadPreguntas) {
+                int respuesta = vistaCrearSala.pedirConfirmacion(
+                        "La categoría \"" + nombreCategoria + "\" tiene " + disponibles
+                        + " pregunta(s) y la sala necesita " + cantidadPreguntas + ".\n"
+                        + "¿Quieres ir al Banco de preguntas para agregarlas?",
+                        "Faltan preguntas",
+                        JOptionPane.YES_NO_OPTION);
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    irABancoDePreguntas();
+                }
                 return;
             }
 
@@ -219,6 +237,17 @@ public class CrearSalaController {
 
     private void cancelarCreacion() {
         vistaCrearSala.dispose();
+    }
+
+    private void irABancoDePreguntas() {
+        vistaCrearSala.dispose();
+        VentanaGestionPreguntas gestionPreguntas = new VentanaGestionPreguntas();
+        new GestionPreguntasController(gestionPreguntas, vistaInicio, preguntaDAO, categoriaDAO);
+        gestionPreguntas.setLocationRelativeTo(null);
+        gestionPreguntas.setVisible(true);
+        if (vistaInicio != null) {
+            vistaInicio.setVisible(false);
+        }
     }
 
     private Integer obtenerIdCategoria(String nombreCategoria) throws SQLException {
