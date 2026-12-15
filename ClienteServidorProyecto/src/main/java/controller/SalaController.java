@@ -6,10 +6,6 @@ package controller;
 import dao.JugadorSalaDAO;
 import dao.PreguntaDAO;
 import dao.SalaDAO;
-import java.awt.Toolkit;
-import java.awt.datatransfer.StringSelection;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.sql.SQLException;
@@ -29,7 +25,7 @@ import view.VentanaJuego;
  *
  * @author Grupo 4
  */
-public class SalaController implements ActionListener, EscuchaServidor {
+public class SalaController implements EscuchaServidor {
 
     private static final int MIN_JUGADORES_PARA_INICIAR = 2;
     private static final int MAX_JUGADORES_PERMITIDOS = 8;
@@ -81,7 +77,10 @@ public class SalaController implements ActionListener, EscuchaServidor {
             vistaEspera.getSetCodigo().setText(salaActual.getPin());
             vistaEspera.getLblNombreSala().setText(salaActual.getNombreSala());
 
-            int maxJug = Math.min(salaActual.getMaxJugadores(), MAX_JUGADORES_PERMITIDOS);
+            int maxJug = salaActual.getMaxJugadores();
+            if (maxJug > MAX_JUGADORES_PERMITIDOS) {
+                maxJug = MAX_JUGADORES_PERMITIDOS;
+            }
             vistaEspera.getBarraProgreso().setMinimum(0);
             vistaEspera.getBarraProgreso().setMaximum(maxJug);
 
@@ -104,10 +103,10 @@ public class SalaController implements ActionListener, EscuchaServidor {
     }
 
     private void registrarEventos() {
-        vistaEspera.getBtnCopiarPin().addActionListener(this);
-        vistaEspera.getBtnEstado().addActionListener(this);
-        vistaEspera.getBtnIniciarP().addActionListener(this);
-        vistaEspera.getBtnSalirSala().addActionListener(this);
+        vistaEspera.getBtnCopiarPin().addActionListener(e -> mostrarPin());
+        vistaEspera.getBtnEstado().addActionListener(e -> alternarEstadoListo());
+        vistaEspera.getBtnIniciarP().addActionListener(e -> iniciarPartidaComoAnfitrion());
+        vistaEspera.getBtnSalirSala().addActionListener(e -> solicitarSalidaSala());
 
         vistaEspera.addWindowListener(new WindowAdapter() {
             @Override
@@ -115,21 +114,6 @@ public class SalaController implements ActionListener, EscuchaServidor {
                 solicitarSalidaSala();
             }
         });
-    }
-
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        Object origen = e.getSource();
-
-        if (origen == vistaEspera.getBtnCopiarPin()) {
-            copiarPinAlPortapapeles();
-        } else if (origen == vistaEspera.getBtnEstado()) {
-            alternarEstadoListo();
-        } else if (origen == vistaEspera.getBtnIniciarP()) {
-            iniciarPartidaComoAnfitrion();
-        } else if (origen == vistaEspera.getBtnSalirSala()) {
-            solicitarSalidaSala();
-        }
     }
 
     // ---------------- Mensajes del servidor ----------------
@@ -157,15 +141,13 @@ public class SalaController implements ActionListener, EscuchaServidor {
 
     // ---------------- Acciones del jugador ----------------
 
-    private void copiarPinAlPortapapeles() {
+    private void mostrarPin() {
         if (salaActual == null || salaActual.getPin() == null) {
             return;
         }
-        StringSelection seleccion = new StringSelection(salaActual.getPin());
-        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(seleccion, null);
         vistaEspera.mostrarMensaje(
-                "PIN " + salaActual.getPin() + " copiado al portapapeles.",
-                "PIN copiado",
+                "El PIN de la sala es " + salaActual.getPin() + ". Compártelo con los demás jugadores.",
+                "PIN de la sala",
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
@@ -236,12 +218,19 @@ public class SalaController implements ActionListener, EscuchaServidor {
     }
 
     private void renderizarJugadores(List<JugadorSala> jugadores) {
-        int maxJug = Math.min(salaActual.getMaxJugadores(), MAX_JUGADORES_PERMITIDOS);
+        int maxJug = salaActual.getMaxJugadores();
+        if (maxJug > MAX_JUGADORES_PERMITIDOS) {
+            maxJug = MAX_JUGADORES_PERMITIDOS;
+        }
         int cantidad = jugadores.size();
 
         vistaEspera.getLblConectados().setText(cantidad + " / " + maxJug);
         vistaEspera.getBarraProgreso().setMaximum(maxJug);
-        vistaEspera.getBarraProgreso().setValue(Math.min(cantidad, maxJug));
+        if (cantidad > maxJug) {
+            vistaEspera.getBarraProgreso().setValue(maxJug);
+        } else {
+            vistaEspera.getBarraProgreso().setValue(cantidad);
+        }
 
         DefaultTableModel modelo = (DefaultTableModel) vistaEspera.getTblListaConectados().getModel();
         modelo.setRowCount(0);

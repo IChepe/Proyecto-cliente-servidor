@@ -6,8 +6,6 @@ package controller;
 import dao.JugadorSalaDAO;
 import dao.PreguntaDAO;
 import dao.SalaDAO;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
@@ -22,7 +20,7 @@ import view.VentanaInicio;
  *
  * @author Grupo 4
  */
-public class UnirseSalaController implements ActionListener {
+public class UnirseSalaController {
 
     private static final int MAXIMO_JUGADORES_PERMITIDO = 8;
 
@@ -48,19 +46,8 @@ public class UnirseSalaController implements ActionListener {
     }
 
     private void registrarEventos() {
-        vistaUnirse.getBtnUnirse().addActionListener(this);
-        vistaUnirse.getBtnCancelarU().addActionListener(this);
-    }
-
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        Object origen = e.getSource();
-
-        if (origen == vistaUnirse.getBtnUnirse()) {
-            unirseASala();
-        } else if (origen == vistaUnirse.getBtnCancelarU()) {
-            cancelarUnion();
-        }
+        vistaUnirse.getBtnUnirse().addActionListener(e -> unirseASala());
+        vistaUnirse.getBtnCancelarU().addActionListener(e -> cancelarUnion());
     }
 
     private void unirseASala() {
@@ -75,7 +62,7 @@ public class UnirseSalaController implements ActionListener {
             return;
         }
 
-        if (!pin.matches("\\d{6}")) {
+        if (!esPinValido(pin)) {
             vistaUnirse.mostrarMensaje(
                     "El PIN debe tener exactamente 6 dígitos numéricos.",
                     "PIN inválido",
@@ -103,7 +90,10 @@ public class UnirseSalaController implements ActionListener {
             }
 
             List<JugadorSala> jugadoresActuales = jugadorSalaDAO.listarPorSala(sala.getIdSala());
-            int limiteEfectivo = Math.min(sala.getMaxJugadores(), MAXIMO_JUGADORES_PERMITIDO);
+            int limiteEfectivo = sala.getMaxJugadores();
+            if (limiteEfectivo > MAXIMO_JUGADORES_PERMITIDO) {
+                limiteEfectivo = MAXIMO_JUGADORES_PERMITIDO;
+            }
 
             if (jugadoresActuales.size() >= limiteEfectivo) {
                 vistaUnirse.mostrarMensaje(
@@ -174,6 +164,18 @@ public class UnirseSalaController implements ActionListener {
                     "Error al unirse a la sala en kahoot_db: " + ex.getMessage(),
                     "Error SQL",
                     JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private boolean esPinValido(String pin) {
+        if (pin.length() != 6) {
+            return false;
+        }
+        try {
+            Integer.parseInt(pin);
+            return true;
+        } catch (NumberFormatException ex) {
+            return false;
         }
     }
 

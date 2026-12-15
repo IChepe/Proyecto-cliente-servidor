@@ -58,27 +58,21 @@ public class HiloCliente implements Runnable {
     private void procesar(String mensaje) {
         String[] partes = mensaje.split("\\|");
 
-        switch (partes[0]) {
-            case "UNIRSE":
-                pin = partes[1];
-                esAnfitrion = partes[2].equals("1");
-                gestor.unir(pin, this);
-                break;
-            case "LISTO":
-                gestor.avisarCambio(partes[1]);
-                break;
-            case "INICIAR":
-                gestor.iniciar(partes[1], Integer.parseInt(partes[2]), Integer.parseInt(partes[3]));
-                break;
-            case "RESPUESTA":
-                gestor.registrarRespuesta(partes[1], Integer.parseInt(partes[2]));
-                break;
-            case "SALIR":
-                gestor.salir(partes[1], this);
-                pin = null;
-                break;
-            default:
-                System.out.println("Mensaje desconocido: " + mensaje);
+        if (partes[0].equals("UNIRSE")) {
+            pin = partes[1];
+            esAnfitrion = partes[2].equals("1");
+            gestor.unir(pin, this);
+        } else if (partes[0].equals("LISTO")) {
+            gestor.avisarCambio(partes[1]);
+        } else if (partes[0].equals("INICIAR")) {
+            gestor.iniciar(partes[1], Integer.parseInt(partes[2]), Integer.parseInt(partes[3]));
+        } else if (partes[0].equals("RESPUESTA")) {
+            gestor.registrarRespuesta(partes[1], Integer.parseInt(partes[2]));
+        } else if (partes[0].equals("SALIR")) {
+            gestor.salir(partes[1], this);
+            pin = null;
+        } else {
+            System.out.println("Mensaje desconocido: " + mensaje);
         }
     }
 

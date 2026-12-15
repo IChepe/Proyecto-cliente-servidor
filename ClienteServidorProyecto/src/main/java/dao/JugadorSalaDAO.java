@@ -27,8 +27,8 @@ public class JugadorSalaDAO {
 
             ps.setInt(1, jugador.getIdSala());
             ps.setString(2, jugador.getNombreJugador());
-            ps.setBoolean(3, jugador.isEsAnfitrion());
-            ps.setBoolean(4, jugador.isListo());
+            ps.setInt(3, jugador.isEsAnfitrion() ? 1 : 0);
+            ps.setInt(4, jugador.isListo() ? 1 : 0);
             ps.setInt(5, jugador.getPuntaje());
 
             int filasAfectadas = ps.executeUpdate();
@@ -61,8 +61,8 @@ public class JugadorSalaDAO {
                     j.setIdJugadorSala(rs.getInt("id_jugador_sala"));
                     j.setIdSala(rs.getInt("id_sala"));
                     j.setNombreJugador(rs.getString("nombre_jugador"));
-                    j.setEsAnfitrion(rs.getBoolean("es_anfitrion"));
-                    j.setListo(rs.getBoolean("esta_listo"));
+                    j.setEsAnfitrion(rs.getInt("es_anfitrion") == 1);
+                    j.setListo(rs.getInt("esta_listo") == 1);
                     j.setPuntaje(rs.getInt("puntaje"));
                     lista.add(j);
                 }
@@ -85,7 +85,7 @@ public class JugadorSalaDAO {
         String sql = "UPDATE jugadores_sala SET esta_listo = ? WHERE id_jugador_sala = ?";
         try (Connection cn = ConexionBD.obtenerConexion();
              PreparedStatement ps = cn.prepareStatement(sql)) {
-            ps.setBoolean(1, listo);
+            ps.setInt(1, listo ? 1 : 0);
             ps.setInt(2, idJugadorSala);
             ps.executeUpdate();
         }

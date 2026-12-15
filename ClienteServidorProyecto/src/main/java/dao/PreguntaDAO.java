@@ -57,46 +57,6 @@ public class PreguntaDAO {
         return lista;
     }
 
-    public List<Pregunta> obtenerPreguntasParaPartida(Integer idCategoria, int limite, int semilla) throws SQLException {
-        List<Pregunta> lista = new ArrayList<>();
-        String sql;
-
-        if (idCategoria == null) {
-            sql = "SELECT p.id_pregunta, p.id_categoria, c.nombre AS nombre_categoria, "
-                    + "p.enunciado, p.opcion_a, p.opcion_b, p.opcion_c, p.opcion_d, p.respuesta_correcta "
-                    + "FROM preguntas p "
-                    + "LEFT JOIN categorias c ON p.id_categoria = c.id_categoria "
-                    + "ORDER BY RAND(?), p.id_pregunta LIMIT ?";
-        } else {
-            sql = "SELECT p.id_pregunta, p.id_categoria, c.nombre AS nombre_categoria, "
-                    + "p.enunciado, p.opcion_a, p.opcion_b, p.opcion_c, p.opcion_d, p.respuesta_correcta "
-                    + "FROM preguntas p "
-                    + "LEFT JOIN categorias c ON p.id_categoria = c.id_categoria "
-                    + "WHERE p.id_categoria = ? "
-                    + "ORDER BY RAND(?), p.id_pregunta LIMIT ?";
-        }
-
-        try (Connection cn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
-
-            if (idCategoria == null) {
-                ps.setInt(1, semilla);
-                ps.setInt(2, limite);
-            } else {
-                ps.setInt(1, idCategoria);
-                ps.setInt(2, semilla);
-                ps.setInt(3, limite);
-            }
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lista.add(mapearPregunta(rs));
-                }
-            }
-        }
-        return lista;
-    }
-
     public boolean insertar(Pregunta pregunta) throws SQLException {
         String sql = "INSERT INTO preguntas (id_categoria, enunciado, opcion_a, opcion_b, opcion_c, opcion_d, respuesta_correcta) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -169,15 +129,6 @@ public class PreguntaDAO {
         p.setOpcionD(rs.getString("opcion_d"));
         p.setRespuestaCorrecta(rs.getString("respuesta_correcta"));
         return p;
-    }
-    public void actualizarEstadoListo(int idJugadorSala, boolean listo) throws SQLException {
-        String sql = "UPDATE jugadores_sala SET listo = ? WHERE id_jugador_sala = ?";
-        try (Connection cn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
-            ps.setBoolean(1, listo);
-            ps.setInt(2, idJugadorSala);
-            ps.executeUpdate();
-        }
     }
     
 }

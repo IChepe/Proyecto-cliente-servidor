@@ -6,8 +6,6 @@ package controller;
 
 import dao.CategoriaDAO;
 import dao.PreguntaDAO;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.sql.SQLException;
@@ -63,12 +61,7 @@ public class GestionPreguntasController {
             }
         });
 
-        view.getTxtBuscar().addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyReleased(KeyEvent e) {
-                cargarPreguntas();
-            }
-        });
+        view.getTxtBuscar().addActionListener(e -> cargarPreguntas());
 
         view.addWindowListener(new WindowAdapter() {
             @Override
@@ -175,16 +168,15 @@ public class GestionPreguntasController {
             preguntasMostradas = new ArrayList<>();
             view.getModeloTabla().setRowCount(0);
             for (Pregunta p : lista) {
-                if (!buscar.isEmpty() && !p.getEnunciado().toLowerCase().contains(buscar)) {
-                    continue;
+                if (buscar.isEmpty() || p.getEnunciado().toLowerCase().contains(buscar)) {
+                    preguntasMostradas.add(p);
+                    Object[] fila = {
+                        p.getIdPregunta(),
+                        p.getEnunciado(),
+                        p.getRespuestaCorrecta() + ": " + textoOpcion(p, p.getRespuestaCorrecta())
+                    };
+                    view.getModeloTabla().addRow(fila);
                 }
-                preguntasMostradas.add(p);
-                Object[] fila = {
-                    p.getIdPregunta(),
-                    p.getEnunciado(),
-                    p.getRespuestaCorrecta() + ": " + textoOpcion(p, p.getRespuestaCorrecta())
-                };
-                view.getModeloTabla().addRow(fila);
             }
         } catch (SQLException ex) {
             view.mostrarMensaje("Error al cargar las preguntas: " + ex.getLocalizedMessage(), "Error", JOptionPane.ERROR_MESSAGE);
@@ -192,18 +184,16 @@ public class GestionPreguntasController {
     }
 
     private String textoOpcion(Pregunta p, String letra) {
-        switch (letra) {
-            case "A":
-                return p.getOpcionA();
-            case "B":
-                return p.getOpcionB();
-            case "C":
-                return p.getOpcionC();
-            case "D":
-                return p.getOpcionD();
-            default:
-                return "";
+        if (letra.equals("A")) {
+            return p.getOpcionA();
+        } else if (letra.equals("B")) {
+            return p.getOpcionB();
+        } else if (letra.equals("C")) {
+            return p.getOpcionC();
+        } else if (letra.equals("D")) {
+            return p.getOpcionD();
         }
+        return "";
     }
 
     private void editarPregunta() {

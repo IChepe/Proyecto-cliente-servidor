@@ -26,7 +26,7 @@ public class RespuestaJugadorDAO {
             ps.setInt(3, resp.getIdPregunta());
             ps.setInt(4, resp.getNumeroRonda());
             ps.setString(5, resp.getOpcionElegida());
-            ps.setBoolean(6, resp.isEsCorrecta());
+            ps.setInt(6, resp.isEsCorrecta() ? 1 : 0);
             ps.setInt(7, resp.getPuntosObtenidos());
 
             return ps.executeUpdate() > 0;

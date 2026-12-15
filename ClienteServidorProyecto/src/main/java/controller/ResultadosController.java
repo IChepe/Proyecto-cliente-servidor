@@ -13,7 +13,7 @@ import java.awt.event.WindowEvent;
 import java.sql.SQLException;
 import java.util.List;
 import javax.swing.JOptionPane;
-import javax.swing.Timer;
+import javax.swing.SwingUtilities;
 import model.JugadorSala;
 import model.Sala;
 import view.CrearSalaframe;
@@ -27,6 +27,7 @@ import view.VentanaResultados;
 public class ResultadosController {
 
     private static final int INTERVALO_ACTUALIZACION_MS = 2000;
+    private static final int VECES_ACTUALIZAR = 5;
 
     private final VentanaResultados view;
     private final VentanaInicio vistaInicio;
@@ -36,7 +37,7 @@ public class ResultadosController {
     private final JugadorSalaDAO jugadorSalaDAO;
     private final PreguntaDAO preguntaDAO;
     private final CategoriaDAO categoriaDAO = new CategoriaDAO();
-    private Timer timerActualizacion;
+    private boolean actualizando = true;
 
     public ResultadosController(VentanaResultados view, VentanaInicio vistaInicio, Sala sala,
             JugadorSala jugadorActual, SalaDAO salaDAO, JugadorSalaDAO jugadorSalaDAO, PreguntaDAO preguntaDAO) {
@@ -51,8 +52,31 @@ public class ResultadosController {
         registrarEventos();
         cargarRanking();
 
-        timerActualizacion = new Timer(INTERVALO_ACTUALIZACION_MS, e -> cargarRanking());
-        timerActualizacion.start();
+        iniciarActualizacion();
+    }
+
+    private void iniciarActualizacion() {
+        Thread hiloActualizar = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                for (int i = 0; i < VECES_ACTUALIZAR; i++) {
+                    try {
+                        Thread.sleep(INTERVALO_ACTUALIZACION_MS);
+                    } catch (InterruptedException ex) {
+                        return;
+                    }
+                    SwingUtilities.invokeLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (actualizando) {
+                                cargarRanking();
+                            }
+                        }
+                    });
+                }
+            }
+        }, "ActualizarResultados");
+        hiloActualizar.start();
     }
 
     // ---------------- Eventos ----------------
@@ -64,7 +88,7 @@ public class ResultadosController {
         view.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                timerActualizacion.stop();
+                actualizando = false;
                 mostrarInicio();
             }
         });
@@ -105,7 +129,7 @@ public class ResultadosController {
                 posicion++;
             }
         } catch (SQLException ex) {
-            timerActualizacion.stop();
+            actualizando = false;
             view.mostrarMensaje("Error al cargar los resultados: " + ex.getLocalizedMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -124,7 +148,7 @@ public class ResultadosController {
     // ---------------- Navegación ----------------
 
     private void volverInicio() {
-        timerActualizacion.stop();
+        actualizando = false;
         view.dispose();
         mostrarInicio();
     }

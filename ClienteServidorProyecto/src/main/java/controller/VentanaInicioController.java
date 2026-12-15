@@ -8,8 +8,6 @@ import dao.JugadorSalaDAO;
 import dao.PreguntaDAO;
 import dao.SalaDAO;
 import db.ConexionBD;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.sql.Connection;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
@@ -21,7 +19,7 @@ import view.VentanaInicio;
  *
  * @author Grupo 4
  */
-public class VentanaInicioController implements ActionListener {
+public class VentanaInicioController {
 
     private final VentanaInicio vistaInicio;
     private final SalaDAO salaDAO;
@@ -46,9 +44,9 @@ public class VentanaInicioController implements ActionListener {
     }
 
     private void registrarEventos() {
-        vistaInicio.getBtnCrearSala().addActionListener(this);
-        vistaInicio.getBtnUnirse().addActionListener(this);
-        vistaInicio.getBtnPreguntas().addActionListener(this);
+        vistaInicio.getBtnCrearSala().addActionListener(e -> abrirCrearSala());
+        vistaInicio.getBtnUnirse().addActionListener(e -> abrirUnirseASala());
+        vistaInicio.getBtnPreguntas().addActionListener(e -> abrirGestionPreguntas());
     }
 
     public void verificarConexionBaseDatos() {
@@ -60,19 +58,6 @@ public class VentanaInicioController implements ActionListener {
             }
         } catch (SQLException ex) {
             vistaInicio.getLblEstadoServidor().setText("Error de conexión a kahoot_db");
-        }
-    }
-
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        Object origen = e.getSource();
-
-        if (origen == vistaInicio.getBtnCrearSala()) {
-            abrirCrearSala();
-        } else if (origen == vistaInicio.getBtnUnirse()) {
-            abrirUnirseASala();
-        } else if (origen == vistaInicio.getBtnPreguntas()) {
-            abrirGestionPreguntas();
         }
     }
 

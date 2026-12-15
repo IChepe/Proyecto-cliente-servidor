@@ -7,8 +7,6 @@ import dao.CategoriaDAO;
 import dao.JugadorSalaDAO;
 import dao.PreguntaDAO;
 import dao.SalaDAO;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
@@ -24,7 +22,7 @@ import view.VentanaInicio;
  *
  * @author Grupo 4
  */
-public class CrearSalaController implements ActionListener {
+public class CrearSalaController {
 
     private static final int MIN_JUGADORES = 2;
     private static final int MAX_JUGADORES = 8;
@@ -58,8 +56,8 @@ public class CrearSalaController implements ActionListener {
     }
 
     private void registrarEventos() {
-        vistaCrearSala.getBtnCrear().addActionListener(this);
-        vistaCrearSala.getBtnCancelarS().addActionListener(this);
+        vistaCrearSala.getBtnCrear().addActionListener(e -> crearSalaYEntrar());
+        vistaCrearSala.getBtnCancelarS().addActionListener(e -> cancelarCreacion());
     }
 
     private void cargarCategorias() {
@@ -78,17 +76,6 @@ public class CrearSalaController implements ActionListener {
                     "No se pudieron cargar las categorías: " + ex.getMessage(),
                     "Error de base de datos",
                     JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        Object origen = e.getSource();
-
-        if (origen == vistaCrearSala.getBtnCrear()) {
-            crearSalaYEntrar();
-        } else if (origen == vistaCrearSala.getBtnCancelarS()) {
-            cancelarCreacion();
         }
     }
 

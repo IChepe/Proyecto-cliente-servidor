@@ -8,12 +8,12 @@ import dao.JugadorSalaDAO;
 import dao.PreguntaDAO;
 import dao.RespuestaJugadorDAO;
 import dao.SalaDAO;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import javax.swing.JOptionPane;
-import javax.swing.Timer;
+import javax.swing.SwingUtilities;
 import model.HistorialPartida;
 import model.JugadorSala;
 import model.Pregunta;
@@ -28,7 +28,7 @@ import view.VentanaResultados;
  *
  * @author Grupo 4
  */
-public class PartidaController implements ActionListener, EscuchaServidor {
+public class PartidaController implements EscuchaServidor {
 
     private static final int PUNTOS_BASE_CORRECTA = 1000;
     private static final int BONUS_MAX_VELOCIDAD = 500;
@@ -52,7 +52,7 @@ public class PartidaController implements ActionListener, EscuchaServidor {
     private String opcionSeleccionada;
     private boolean respuestaConfirmada;
     private boolean partidaTerminada;
-    private Timer temporizador;
+    private int turnoTemporizador;
 
     public PartidaController(
             VentanaJuego vistaJuego,
@@ -84,17 +84,22 @@ public class PartidaController implements ActionListener, EscuchaServidor {
     // ---------------- Eventos y preguntas ----------------
 
     private void registrarEventos() {
-        vistaJuego.getBtnOpcionA().addActionListener(this);
-        vistaJuego.getBtnOpcionB().addActionListener(this);
-        vistaJuego.getBtnOpcionC().addActionListener(this);
-        vistaJuego.getBtnOpcionD().addActionListener(this);
-        vistaJuego.getBtnConfirmar().addActionListener(this);
+        vistaJuego.getBtnOpcionA().addActionListener(e -> seleccionarOpcion("A"));
+        vistaJuego.getBtnOpcionB().addActionListener(e -> seleccionarOpcion("B"));
+        vistaJuego.getBtnOpcionC().addActionListener(e -> seleccionarOpcion("C"));
+        vistaJuego.getBtnOpcionD().addActionListener(e -> seleccionarOpcion("D"));
+        vistaJuego.getBtnConfirmar().addActionListener(e -> confirmarRespuesta(false));
     }
 
     private void cargarPreguntas() {
         try {
-            preguntasPartida = preguntaDAO.obtenerPreguntasParaPartida(
-                    sala.getIdCategoria(), sala.getCantidadPreguntas(), sala.getIdSala());
+            List<Pregunta> disponibles;
+            if (sala.getIdCategoria() != null) {
+                disponibles = preguntaDAO.listarPorCategoria(sala.getIdCategoria());
+            } else {
+                disponibles = preguntaDAO.listarTodos();
+            }
+            preguntasPartida = elegirPreguntas(disponibles, sala.getCantidadPreguntas(), sala.getIdSala());
 
             vistaJuego.getBarraRondas().setMinimum(0);
             vistaJuego.getBarraRondas().setMaximum(preguntasPartida.size());
@@ -111,6 +116,16 @@ public class PartidaController implements ActionListener, EscuchaServidor {
         }
     }
 
+    private List<Pregunta> elegirPreguntas(List<Pregunta> disponibles, int cantidad, int semilla) {
+        Random aleatorio = new Random(semilla);
+        List<Pregunta> elegidas = new ArrayList<>();
+        while (elegidas.size() < cantidad && !disponibles.isEmpty()) {
+            int indice = aleatorio.nextInt(disponibles.size());
+            elegidas.add(disponibles.remove(indice));
+        }
+        return elegidas;
+    }
+
     // ---------------- Mensajes del servidor ----------------
 
     @Override
@@ -120,28 +135,21 @@ public class PartidaController implements ActionListener, EscuchaServidor {
         }
         String[] partes = mensaje.split("\\|");
 
-        switch (partes[0]) {
-            case "RONDA":
-                indicePreguntaActual = Integer.parseInt(partes[1]) - 1;
-                mostrarPreguntaActual();
-                break;
-            case "RESPONDIERON":
-                if (Integer.parseInt(partes[1]) == indicePreguntaActual + 1) {
-                    vistaJuego.getLblRecibidas().setText("Respuestas recibidas: " + partes[2] + " / " + partes[3]);
-                }
-                break;
-            case "FIN":
-                finalizarPartida();
-                break;
-            case "DESCONECTADO":
-                vistaJuego.mostrarMensaje(
-                        "Se perdió la conexión con el servidor del juego.",
-                        "Sin servidor",
-                        JOptionPane.ERROR_MESSAGE);
-                finalizarYVolverInicio();
-                break;
-            default:
-                break;
+        if (partes[0].equals("RONDA")) {
+            indicePreguntaActual = Integer.parseInt(partes[1]) - 1;
+            mostrarPreguntaActual();
+        } else if (partes[0].equals("RESPONDIERON")) {
+            if (Integer.parseInt(partes[1]) == indicePreguntaActual + 1) {
+                vistaJuego.getLblRecibidas().setText("Respuestas recibidas: " + partes[2] + " / " + partes[3]);
+            }
+        } else if (partes[0].equals("FIN")) {
+            finalizarPartida();
+        } else if (partes[0].equals("DESCONECTADO")) {
+            vistaJuego.mostrarMensaje(
+                    "Se perdió la conexión con el servidor del juego.",
+                    "Sin servidor",
+                    JOptionPane.ERROR_MESSAGE);
+            finalizarYVolverInicio();
         }
     }
 
@@ -186,50 +194,55 @@ public class PartidaController implements ActionListener, EscuchaServidor {
     }
 
     private void iniciarTemporizador() {
-        detenerTemporizador();
-        temporizador = new Timer(1000, e -> {
-            tiempoRestante--;
-            vistaJuego.getLblTiempo().setText(String.valueOf(Math.max(0, tiempoRestante)));
-            if (tiempoRestante <= 0) {
-                detenerTemporizador();
-                if (!respuestaConfirmada) {
-                    confirmarRespuesta(true);
+        turnoTemporizador++;
+        int turno = turnoTemporizador;
+        int segundos = tiempoTotalRonda;
+
+        Thread hiloTiempo = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                for (int s = 0; s < segundos; s++) {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException ex) {
+                        return;
+                    }
+                    SwingUtilities.invokeLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            pasarUnSegundo(turno);
+                        }
+                    });
                 }
             }
-        });
-        temporizador.start();
+        }, "Temporizador");
+        hiloTiempo.start();
+    }
+
+    private void pasarUnSegundo(int turno) {
+        if (turno != turnoTemporizador || partidaTerminada) {
+            return;
+        }
+        tiempoRestante--;
+        vistaJuego.getLblTiempo().setText(String.valueOf(tiempoRestante));
+        if (tiempoRestante <= 0) {
+            detenerTemporizador();
+            if (!respuestaConfirmada) {
+                confirmarRespuesta(true);
+            }
+        }
     }
 
     private void detenerTemporizador() {
-        if (temporizador != null) {
-            temporizador.stop();
-        }
+        turnoTemporizador++;
     }
 
     // ---------------- Selección de opciones ----------------
 
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        Object origen = e.getSource();
-
+    private void seleccionarOpcion(String letra) {
         if (respuestaConfirmada) {
             return;
         }
-
-        if (origen == vistaJuego.getBtnOpcionA()) {
-            seleccionarOpcion("A");
-        } else if (origen == vistaJuego.getBtnOpcionB()) {
-            seleccionarOpcion("B");
-        } else if (origen == vistaJuego.getBtnOpcionC()) {
-            seleccionarOpcion("C");
-        } else if (origen == vistaJuego.getBtnOpcionD()) {
-            seleccionarOpcion("D");
-        } else if (origen == vistaJuego.getBtnConfirmar()) {
-            confirmarRespuesta(false);
-        }
-    }
-
-    private void seleccionarOpcion(String letra) {
         this.opcionSeleccionada = letra;
         vistaJuego.getBtnOpcionA().setSelected("A".equals(letra));
         vistaJuego.getBtnOpcionB().setSelected("B".equals(letra));
@@ -277,10 +290,10 @@ public class PartidaController implements ActionListener, EscuchaServidor {
 
         int puntosGanados = 0;
         if (esCorrecta && jugadorActual != null) {
-            double proporcionTiempo = tiempoTotalRonda > 0
-                    ? Math.max(0.0, (double) tiempoRestante / tiempoTotalRonda)
-                    : 0.0;
-            puntosGanados = PUNTOS_BASE_CORRECTA + (int) Math.round(BONUS_MAX_VELOCIDAD * proporcionTiempo);
+            puntosGanados = PUNTOS_BASE_CORRECTA;
+            if (tiempoTotalRonda > 0 && tiempoRestante > 0) {
+                puntosGanados = puntosGanados + BONUS_MAX_VELOCIDAD * tiempoRestante / tiempoTotalRonda;
+            }
             jugadorActual.setPuntaje(jugadorActual.getPuntaje() + puntosGanados);
 
             try {

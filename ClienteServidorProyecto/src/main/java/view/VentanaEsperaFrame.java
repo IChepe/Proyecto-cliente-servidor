@@ -259,7 +259,7 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
         btnCopiarPin.setBackground(new java.awt.Color(42, 21, 70));
         btnCopiarPin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnCopiarPin.setForeground(new java.awt.Color(233, 213, 255));
-        btnCopiarPin.setText("Copiar PIN");
+        btnCopiarPin.setText("Ver PIN");
         btnCopiarPin.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(167, 139, 250), 2));
         btnCopiarPin.setContentAreaFilled(false);
         btnCopiarPin.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));

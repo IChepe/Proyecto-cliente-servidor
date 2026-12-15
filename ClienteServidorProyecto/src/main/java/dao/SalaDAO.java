@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Random;
 import model.Sala;
 /**
  *
@@ -69,41 +70,20 @@ public class SalaDAO {
         s.setIdSala(rs.getInt("id_sala"));
         s.setPin(rs.getString("pin"));
         s.setNombreSala(rs.getString("nombre_sala"));
-        int idCat = rs.getInt("id_categoria");
-        if (rs.wasNull()) {
-            s.setIdCategoria(null);
-        } else {
-            s.setIdCategoria(idCat);
-        }
+        s.setIdCategoria(rs.getInt("id_categoria"));
         s.setMaxJugadores(rs.getInt("max_jugadores"));
         s.setCantidadPreguntas(rs.getInt("cantidad_preguntas"));
         s.setTiempoPorPregunta(rs.getInt("tiempo_por_pregunta"));
         s.setEstado(rs.getString("estado"));
         return s;
     }
-    private String normalizarEstadoSala(String estado) {
-        if (estado == null || estado.trim().isEmpty()) {
-            return "ESPERANDO";
-        }
-        String limpio = estado.trim().toUpperCase().replace(' ', '_');
-        if (limpio.equals("ESPERA") || limpio.equals("ABIERTA") || limpio.equals("PENDIENTE")) {
-            return "ESPERANDO";
-        }
-        if (limpio.equals("EN_CURSO") || limpio.equals("JUGANDO") || limpio.equals("EN_JUEGO")) {
-            return "EN_CURSO";
-        }
-        if (limpio.equals("TERMINADA") || limpio.equals("CERRADA")) {
-            return "FINALIZADA";
-        }
-        return limpio;
-    }
     
     private String generarPinSeisDigitos(Connection cn) throws SQLException {
-        java.security.SecureRandom random = new java.security.SecureRandom();
+        Random random = new Random();
         String sqlExiste = "SELECT 1 FROM salas WHERE pin = ? LIMIT 1";
 
         for (int intento = 0; intento < 100; intento++) {
-            int numero = 100_000 + random.nextInt(900_000);
+            int numero = 100000 + random.nextInt(900000);
             String pinSeisNumeros = String.valueOf(numero);
 
             try (PreparedStatement ps = cn.prepareStatement(sqlExiste)) {
@@ -133,8 +113,7 @@ public class SalaDAO {
                 ps.setInt(5, sala.getCantidadPreguntas());
                 ps.setInt(6, sala.getTiempoPorPregunta());
 
-                String estadoSeguro = normalizarEstadoSala(sala.getEstado());
-                ps.setString(7, estadoSeguro);
+                ps.setString(7, sala.getEstado());
 
                 int filasAfectadas = ps.executeUpdate();
                 if (filasAfectadas == 0) {
@@ -145,7 +124,6 @@ public class SalaDAO {
                     if (rs.next()) {
                         sala.setIdSala(rs.getInt(1));
                         sala.setPin(pinGenerado);
-                        sala.setEstado(estadoSeguro);
                         return sala;
                     }
                 }
