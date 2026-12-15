@@ -282,7 +282,7 @@ public class PartidaController implements ActionListener {
         detenerTemporizador();
         try {
             if (sala != null) {
-                salaDAO.actualizarEstado(sala.getIdSala(), "FINALIZADA");
+                salaDAO.actualizarEstado(sala.getIdSala(), Sala.ESTADO_FINALIZADA);
             }
         } catch (SQLException ex) {
             vistaJuego.mostrarMensaje(

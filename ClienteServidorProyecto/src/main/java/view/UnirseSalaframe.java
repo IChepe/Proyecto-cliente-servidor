@@ -14,10 +14,6 @@ public class UnirseSalaframe extends javax.swing.JDialog {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(UnirseSalaframe.class.getName());
 
-    public UnirseSalaframe() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
     /**
      * Creates new form UnirseSalaframe
      */
@@ -136,7 +132,7 @@ public class UnirseSalaframe extends javax.swing.JDialog {
 
         lblAyudaPin.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
         lblAyudaPin.setForeground(new java.awt.Color(113, 113, 122));
-        lblAyudaPin.setText("El PIN tiene 4 dígitos.");
+        lblAyudaPin.setText("El PIN tiene 6 dígitos.");
         pnlFondo.add(lblAyudaPin);
         lblAyudaPin.setBounds(24, 160, 360, 16);
 

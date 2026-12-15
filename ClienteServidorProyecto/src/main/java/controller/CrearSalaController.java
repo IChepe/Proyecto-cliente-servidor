@@ -11,7 +11,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Random;
 import javax.swing.JOptionPane;
 import model.Categoria;
 import model.JugadorSala;
@@ -35,7 +34,6 @@ public class CrearSalaController implements ActionListener {
     private final JugadorSalaDAO jugadorSalaDAO;
     private final CategoriaDAO categoriaDAO;
     private final PreguntaDAO preguntaDAO;
-    private final Random aleatorio;
 
     public CrearSalaController(
             CrearSalaframe vistaCrearSala,
@@ -52,7 +50,6 @@ public class CrearSalaController implements ActionListener {
         this.jugadorSalaDAO = jugadorSalaDAO;
         this.categoriaDAO = categoriaDAO;
         this.preguntaDAO = preguntaDAO;
-        this.aleatorio = new Random();
 
         registrarEventos();
         cargarCategorias();
@@ -65,14 +62,15 @@ public class CrearSalaController implements ActionListener {
 
     private void cargarCategorias() {
         vistaCrearSala.getCmbCategoria().removeAllItems();
-        vistaCrearSala.getCmbCategoria().addItem("Todas las categorías");
 
         try {
             List<Categoria> categorias = categoriaDAO.listarTodos();
             for (Categoria cat : categorias) {
                 vistaCrearSala.getCmbCategoria().addItem(cat.getNombre());
             }
-            vistaCrearSala.getCmbCategoria().setSelectedIndex(0);
+            if (vistaCrearSala.getCmbCategoria().getItemCount() > 0) {
+                vistaCrearSala.getCmbCategoria().setSelectedIndex(0);
+            }
         } catch (SQLException ex) {
             vistaCrearSala.mostrarMensaje(
                     "No se pudieron cargar las categorías: " + ex.getMessage(),
@@ -149,18 +147,24 @@ public class CrearSalaController implements ActionListener {
         }
 
         try {
-            String nombreCategoria = catObj != null ? catObj.toString() : "Todas las categorías";
+            String nombreCategoria = catObj != null ? catObj.toString() : null;
             Integer idCategoria = obtenerIdCategoria(nombreCategoria);
-            String pinUnico = generarPinUnico();
+            if (idCategoria == null) {
+                vistaCrearSala.mostrarMensaje(
+                        "Selecciona una categoría. Si no hay, créala en el Banco de preguntas.",
+                        "Validación",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
 
+            //El PIN de 6 dígitos lo genera SalaDAO al insertar
             Sala sala = new Sala();
-            sala.setPin(pinUnico);
             sala.setNombreSala(nombreSala);
             sala.setIdCategoria(idCategoria);
             sala.setMaxJugadores(maxJugadores);
             sala.setCantidadPreguntas(cantidadPreguntas);
             sala.setTiempoPorPregunta(tiempoPorPregunta);
-            sala.setEstado("ESPERA");
+            sala.setEstado(Sala.ESTADO_ESPERA);
 
             Sala salaGuardada = salaDAO.insertarYRetornar(sala);
             if (salaGuardada == null || salaGuardada.getIdSala() <= 0) {
@@ -210,9 +214,7 @@ public class CrearSalaController implements ActionListener {
     }
 
     private Integer obtenerIdCategoria(String nombreCategoria) throws SQLException {
-        if (nombreCategoria == null
-                || nombreCategoria.trim().isEmpty()
-                || "Todas las categorías".equalsIgnoreCase(nombreCategoria.trim())) {
+        if (nombreCategoria == null || nombreCategoria.trim().isEmpty()) {
             return null;
         }
 
@@ -223,14 +225,5 @@ public class CrearSalaController implements ActionListener {
             }
         }
         return null;
-    }
-
-    private String generarPinUnico() throws SQLException {
-        String pin;
-        do {
-            int valor = aleatorio.nextInt(9000) + 1000;
-            pin = String.valueOf(valor);
-        } while (salaDAO.buscarPorPin(pin) != null);
-        return pin;
     }
 }

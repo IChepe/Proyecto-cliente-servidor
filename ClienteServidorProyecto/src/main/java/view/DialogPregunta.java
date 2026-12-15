@@ -32,6 +32,58 @@ public class DialogPregunta extends javax.swing.JDialog {
         setLocationRelativeTo(parent);
     }
 
+    public void mostrarMensaje(String mensaje, String titulo, int tipo) {
+        javax.swing.JOptionPane.showMessageDialog(this, mensaje, titulo, tipo);
+    }
+
+    public javax.swing.JLabel getLblTitulo() {
+        return lblTitulo;
+    }
+
+    public javax.swing.JComboBox<String> getCmbCategoria() {
+        return cmbCategoria;
+    }
+
+    public javax.swing.JTextArea getTxaEnunciado() {
+        return txaEnunciado;
+    }
+
+    public javax.swing.JTextField getTxtOpcionA() {
+        return txtOpcionA;
+    }
+
+    public javax.swing.JTextField getTxtOpcionB() {
+        return txtOpcionB;
+    }
+
+    public javax.swing.JTextField getTxtOpcionC() {
+        return txtOpcionC;
+    }
+
+    public javax.swing.JTextField getTxtOpcionD() {
+        return txtOpcionD;
+    }
+
+    public javax.swing.JRadioButton getRbA() {
+        return rbA;
+    }
+
+    public javax.swing.JRadioButton getRbB() {
+        return rbB;
+    }
+
+    public javax.swing.JRadioButton getRbC() {
+        return rbC;
+    }
+
+    public javax.swing.JRadioButton getRbD() {
+        return rbD;
+    }
+
+    public javax.swing.JButton getBtnGuardar() {
+        return btnGuardar;
+    }
+
     /** Combo plano: fondo blanco, flecha gris y texto con margen, como en el diseño. */
     private void estilizarCombo(javax.swing.JComboBox<?> combo) {
         combo.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {

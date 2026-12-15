@@ -73,9 +73,9 @@ public class UnirseSalaController implements ActionListener {
             return;
         }
 
-        if (!pin.matches("\\d{4}")) {
+        if (!pin.matches("\\d{6}")) {
             vistaUnirse.mostrarMensaje(
-                    "El PIN debe tener exactamente 4 dígitos numéricos.",
+                    "El PIN debe tener exactamente 6 dígitos numéricos.",
                     "PIN inválido",
                     JOptionPane.WARNING_MESSAGE);
             vistaUnirse.getTxtPinS().requestFocus();
@@ -92,7 +92,7 @@ public class UnirseSalaController implements ActionListener {
                 return;
             }
 
-            if (!"ESPERA".equalsIgnoreCase(sala.getEstado())) {
+            if (!Sala.ESTADO_ESPERA.equalsIgnoreCase(sala.getEstado())) {
                 vistaUnirse.mostrarMensaje(
                         "La sala ya está en juego o finalizó.",
                         "Sala no disponible",

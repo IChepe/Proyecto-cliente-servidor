@@ -122,8 +122,8 @@ public class SalaDAO {
         if (limpio.equals("ESPERA") || limpio.equals("ABIERTA") || limpio.equals("PENDIENTE")) {
             return "ESPERANDO";
         }
-        if (limpio.equals("EN_CURSO") || limpio.equals("JUGANDO")) {
-            return "EN_JUEGO";
+        if (limpio.equals("EN_CURSO") || limpio.equals("JUGANDO") || limpio.equals("EN_JUEGO")) {
+            return "EN_CURSO";
         }
         if (limpio.equals("TERMINADA") || limpio.equals("CERRADA")) {
             return "FINALIZADA";

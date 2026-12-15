@@ -10,8 +10,8 @@ import java.util.ArrayList;
  */
 public class Sala {
 
-    public static final String ESTADO_ESPERA = "ESPERA";
-    public static final String ESTADO_JUGANDO = "JUGANDO";
+    public static final String ESTADO_ESPERA = "ESPERANDO";
+    public static final String ESTADO_JUGANDO = "EN_CURSO";
     public static final String ESTADO_FINALIZADA = "FINALIZADA";
 
     private int idSala;

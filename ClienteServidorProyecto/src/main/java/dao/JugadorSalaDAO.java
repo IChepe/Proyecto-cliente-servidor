@@ -48,7 +48,7 @@ public class JugadorSalaDAO {
 
     public List<JugadorSala> listarPorSala(int idSala) throws SQLException {
         List<JugadorSala> lista = new ArrayList<>();
-        String sql = "SELECT id_jugador_sala, id_sala, nombre_jugador, es_anfitrion, listo, puntaje "
+        String sql = "SELECT id_jugador_sala, id_sala, nombre_jugador, es_anfitrion, esta_listo, puntaje "
                 + "FROM jugadores_sala WHERE id_sala = ? ORDER BY puntaje DESC, id_jugador_sala ASC";
 
         try (Connection cn = ConexionBD.obtenerConexion();
@@ -62,7 +62,7 @@ public class JugadorSalaDAO {
                     j.setIdSala(rs.getInt("id_sala"));
                     j.setNombreJugador(rs.getString("nombre_jugador"));
                     j.setEsAnfitrion(rs.getBoolean("es_anfitrion"));
-                    j.setListo(rs.getBoolean("listo"));
+                    j.setListo(rs.getBoolean("esta_listo"));
                     j.setPuntaje(rs.getInt("puntaje"));
                     lista.add(j);
                 }
@@ -72,7 +72,7 @@ public class JugadorSalaDAO {
     }
 
     public boolean actualizarListo(int idJugadorSala, boolean listo) throws SQLException {
-        String sql = "UPDATE jugadores_sala SET listo = ? WHERE id_jugador_sala = ?";
+        String sql = "UPDATE jugadores_sala SET esta_listo = ? WHERE id_jugador_sala = ?";
 
         try (Connection cn = ConexionBD.obtenerConexion();
              PreparedStatement ps = cn.prepareStatement(sql)) {
@@ -96,7 +96,7 @@ public class JugadorSalaDAO {
     }
 
     public boolean reiniciarPuntajesYEstado(int idSala) throws SQLException {
-        String sql = "UPDATE jugadores_sala SET puntaje = 0, listo = es_anfitrion WHERE id_sala = ?";
+        String sql = "UPDATE jugadores_sala SET puntaje = 0, esta_listo = es_anfitrion WHERE id_sala = ?";
 
         try (Connection cn = ConexionBD.obtenerConexion();
              PreparedStatement ps = cn.prepareStatement(sql)) {
@@ -117,7 +117,7 @@ public class JugadorSalaDAO {
         }
     }
     public void actualizarEstadoListo(int idJugadorSala, boolean listo) throws SQLException {
-        String sql = "UPDATE jugadores_sala SET listo = ? WHERE id_jugador_sala = ?";
+        String sql = "UPDATE jugadores_sala SET esta_listo = ? WHERE id_jugador_sala = ?";
         try (Connection cn = ConexionBD.obtenerConexion();
              PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setBoolean(1, listo);

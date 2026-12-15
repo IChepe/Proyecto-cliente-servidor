@@ -14,7 +14,7 @@ import java.sql.SQLException;
 public class ConexionBD {
     private static final String URL = "jdbc:mysql://localhost:3306/kahoot_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC";
     private static final String USER = "root";
-    private static final String CLAVE = "1921681204120411";//esto se cambia dependiendo la pc 
+    private static final String CLAVE = "root";//esto se cambia dependiendo la pc
     
     static{
         try{

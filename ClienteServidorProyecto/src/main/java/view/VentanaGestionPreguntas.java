@@ -49,6 +49,62 @@ public class VentanaGestionPreguntas extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
+    public void mostrarMensaje(String mensaje, String titulo, int tipo) {
+        javax.swing.JOptionPane.showMessageDialog(this, mensaje, titulo, tipo);
+    }
+
+    public int pedirConfirmacion(String mensaje, String titulo, int opcionTipo) {
+        return javax.swing.JOptionPane.showConfirmDialog(this, mensaje, titulo, opcionTipo);
+    }
+
+    public javax.swing.JButton getBtnVolver() {
+        return btnVolver;
+    }
+
+    public javax.swing.JButton getBtnAgregarCategoria() {
+        return btnAgregarCategoria;
+    }
+
+    public javax.swing.JButton getBtnEliminarCategoria() {
+        return btnEliminarCategoria;
+    }
+
+    public javax.swing.JButton getBtnNuevaPregunta() {
+        return btnNuevaPregunta;
+    }
+
+    public javax.swing.JButton getBtnEditar() {
+        return btnEditar;
+    }
+
+    public javax.swing.JButton getBtnEliminar() {
+        return btnEliminar;
+    }
+
+    public javax.swing.JList<String> getLstCategorias() {
+        return lstCategorias;
+    }
+
+    public javax.swing.DefaultListModel<String> getModeloCategorias() {
+        return (javax.swing.DefaultListModel<String>) lstCategorias.getModel();
+    }
+
+    public javax.swing.JTable getTblPreguntas() {
+        return tblPreguntas;
+    }
+
+    public javax.swing.table.DefaultTableModel getModeloTabla() {
+        return (javax.swing.table.DefaultTableModel) tblPreguntas.getModel();
+    }
+
+    public javax.swing.JTextField getTxtCategoria() {
+        return txtCategoria;
+    }
+
+    public javax.swing.JTextField getTxtBuscar() {
+        return txtBuscar;
+    }
+
     /** Encabezado morado, filas altas y sin líneas verticales, como en el diseño. */
     private void estilizarTabla() {
         tblPreguntas.setRowHeight(40);

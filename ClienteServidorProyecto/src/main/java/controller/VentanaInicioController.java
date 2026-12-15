@@ -112,7 +112,7 @@ public class VentanaInicioController implements ActionListener {
 
     private void abrirUnirseASala() {
         String nombreJugador = vistaInicio.getTxtNombreUsuario().getText().trim();
-        UnirseSalaframe unirseSala = new UnirseSalaframe();
+        UnirseSalaframe unirseSala = new UnirseSalaframe(vistaInicio, true);
         if (!nombreJugador.isEmpty()) {
             unirseSala.getTxtNombreU().setText(nombreJugador);
         }

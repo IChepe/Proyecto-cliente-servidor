@@ -202,7 +202,7 @@ public class SalaController implements ActionListener {
             sincronizarJugadorActual(jugadores);
             renderizarJugadores(jugadores);
 
-            if ("EN_JUEGO".equalsIgnoreCase(salaActual.getEstado())) {
+            if (Sala.ESTADO_JUGANDO.equalsIgnoreCase(salaActual.getEstado())) {
                 transicionarAJuego(jugadores);
             }
         } catch (SQLException ex) {
@@ -310,8 +310,8 @@ public class SalaController implements ActionListener {
                 return;
             }
 
-            salaDAO.actualizarEstado(salaActual.getIdSala(), "EN_JUEGO");
-            salaActual.setEstado("EN_JUEGO");
+            salaDAO.actualizarEstado(salaActual.getIdSala(), Sala.ESTADO_JUGANDO);
+            salaActual.setEstado(Sala.ESTADO_JUGANDO);
             transicionarAJuego(jugadores);
 
         } catch (SQLException ex) {
@@ -368,7 +368,7 @@ public class SalaController implements ActionListener {
         try {
             if (jugadorActual != null) {
                 if (jugadorActual.isEsAnfitrion()) {
-                    salaDAO.actualizarEstado(salaActual.getIdSala(), "FINALIZADA");
+                    salaDAO.actualizarEstado(salaActual.getIdSala(), Sala.ESTADO_FINALIZADA);
                 } else {
                     jugadorSalaDAO.eliminarJugador(jugadorActual.getIdJugadorSala());
                 }
