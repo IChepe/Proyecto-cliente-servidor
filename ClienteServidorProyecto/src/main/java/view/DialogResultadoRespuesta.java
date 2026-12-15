@@ -24,6 +24,10 @@ public class DialogResultadoRespuesta extends javax.swing.JDialog {
         setLocationRelativeTo(parent);
     }
 
+    public javax.swing.JButton getBtnContinuar() {
+        return btnContinuar;
+    }
+
     /**
      * Cambia los colores al estilo "incorrecto" (rojo con ✖).
      * Por defecto el diálogo muestra el estilo "correcto" (verde con ✔).
@@ -109,7 +113,7 @@ public class DialogResultadoRespuesta extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnContinuarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnContinuarActionPerformed
-        dispose();
+
     }//GEN-LAST:event_btnContinuarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

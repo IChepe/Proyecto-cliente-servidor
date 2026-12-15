@@ -10,7 +10,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JProgressBar;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
-import model.Sala;
 
 /**
  * Sala de espera: PIN de la sala y jugadores conectados (HU-01, HU-03).
@@ -21,21 +20,13 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaEsperaFrame.class.getName());
 
-    private final VentanaInicio ventanaInicio;
-    private final Sala sala;
     private final DefaultTableModel tableModel;
-
-    public VentanaEsperaFrame() {
-        this(null, null, 20);
-    }
 
     /**
      * Creates new form VentanaEsperaFrame
      */
-    public VentanaEsperaFrame(VentanaInicio ventanaInicio, Sala sala, int tiempoPorPregunta) {
+    public VentanaEsperaFrame() {
         initComponents();
-        this.ventanaInicio = ventanaInicio;
-        this.sala = sala;
 
         String[] cols = {"Jugador", "Rol", "Estado"};
         tableModel = new DefaultTableModel(cols, 0) {
@@ -52,7 +43,8 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
         columna(tblListaConectados, 2, 130, new java.awt.Color(233, 213, 255), "Segoe UI Symbol", java.awt.Font.BOLD, 12);
         efectoHover(btnCopiarPin, btnSalirSala, btnEstado, btnIniciarP);
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        // La X la maneja SalaController (pide confirmación antes de salir)
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
     }
 
@@ -394,28 +386,19 @@ public class VentanaEsperaFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCopiarPinActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCopiarPinActionPerformed
-        // TODO back: copiar el PIN de la sala
+
     }//GEN-LAST:event_btnCopiarPinActionPerformed
 
     private void btnSalirSalaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirSalaActionPerformed
-        int opt = JOptionPane.showConfirmDialog(
-                this,
-                "¿Desea salir de la sala?",
-                "Salir",
-                JOptionPane.YES_NO_OPTION
-        );
-        if (opt == JOptionPane.YES_OPTION) {
-            ventanaInicio.setVisible(true);
-            dispose();
-        }
+
     }//GEN-LAST:event_btnSalirSalaActionPerformed
 
     private void btnEstadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEstadoActionPerformed
-        // TODO back: marcar al jugador como listo
+
     }//GEN-LAST:event_btnEstadoActionPerformed
 
     private void btnIniciarPActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarPActionPerformed
-        // TODO back: iniciar la partida (solo el anfitrión)
+
     }//GEN-LAST:event_btnIniciarPActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

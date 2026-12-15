@@ -148,11 +148,11 @@ public class DialogErrorConexion extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
-        // TODO back: cerrar la aplicación o volver al inicio
+
     }//GEN-LAST:event_btnSalirActionPerformed
 
     private void btnReintentarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReintentarActionPerformed
-        // TODO back: volver a conectar con el servidor
+
     }//GEN-LAST:event_btnReintentarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

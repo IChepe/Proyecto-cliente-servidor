@@ -273,11 +273,11 @@ public class VentanaResultados extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVolverInicioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverInicioActionPerformed
-        // TODO back: volver a VentanaInicio
+
     }//GEN-LAST:event_btnVolverInicioActionPerformed
 
     private void btnJugarOtraVezActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJugarOtraVezActionPerformed
-        // TODO back: crear una nueva partida
+
     }//GEN-LAST:event_btnJugarOtraVezActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

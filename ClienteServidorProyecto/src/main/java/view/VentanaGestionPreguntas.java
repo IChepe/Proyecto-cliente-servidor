@@ -407,27 +407,27 @@ public class VentanaGestionPreguntas extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
-        // TODO back: volver a VentanaInicio
+
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnAgregarCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarCategoriaActionPerformed
-        // TODO back: agregar la categoría escrita en txtCategoria
+
     }//GEN-LAST:event_btnAgregarCategoriaActionPerformed
 
     private void btnEliminarCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarCategoriaActionPerformed
-        // TODO back: eliminar la categoría seleccionada en lstCategorias
+
     }//GEN-LAST:event_btnEliminarCategoriaActionPerformed
 
     private void btnNuevaPreguntaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevaPreguntaActionPerformed
-        // TODO back: abrir DialogPregunta para crear una pregunta
+
     }//GEN-LAST:event_btnNuevaPreguntaActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-        // TODO back: abrir DialogPregunta con la pregunta seleccionada
+
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-        // TODO back: eliminar la pregunta seleccionada en tblPreguntas
+
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

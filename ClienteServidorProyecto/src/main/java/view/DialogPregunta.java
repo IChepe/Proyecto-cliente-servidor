@@ -84,6 +84,10 @@ public class DialogPregunta extends javax.swing.JDialog {
         return btnGuardar;
     }
 
+    public javax.swing.JButton getBtnCancelar() {
+        return btnCancelar;
+    }
+
     /** Combo plano: fondo blanco, flecha gris y texto con margen, como en el diseño. */
     private void estilizarCombo(javax.swing.JComboBox<?> combo) {
         combo.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {
@@ -354,11 +358,11 @@ public class DialogPregunta extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-        dispose();
+
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        // TODO back: guardar la pregunta (cmbCategoria, txaEnunciado, txtOpcionA..D y rbA..D)
+
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

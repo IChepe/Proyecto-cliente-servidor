@@ -282,6 +282,7 @@ public class GestionPreguntasController {
         }
 
         dialogo.getBtnGuardar().addActionListener(e -> guardarPregunta(dialogo, pregunta));
+        dialogo.getBtnCancelar().addActionListener(e -> dialogo.dispose());
         dialogo.setLocationRelativeTo(view);
         dialogo.setVisible(true);
     }

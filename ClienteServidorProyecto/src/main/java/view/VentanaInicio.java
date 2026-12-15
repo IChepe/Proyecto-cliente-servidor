@@ -284,11 +284,11 @@ public class VentanaInicio extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCrearSalaActionPerformed
 
     private void btnUnirseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnirseActionPerformed
-        // TODO back: abrir UnirseSalaframe
+
     }//GEN-LAST:event_btnUnirseActionPerformed
 
     private void btnPreguntasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPreguntasActionPerformed
-        // TODO back: abrir VentanaGestionPreguntas
+
     }//GEN-LAST:event_btnPreguntasActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -4,26 +4,14 @@
  */
 package view;
 
-import javax.swing.JOptionPane;
-
 /**
  * Diálogo modal para configurar y crear una sala (HU-01).
- *
- * Igual que matriculaDialog del Caso de Estudio: valida los datos y los deja
- * listos para que VentanaInicio cree la sala con el GestorSalas.
  *
  * @author gabri
  */
 public class CrearSalaframe extends javax.swing.JDialog {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CrearSalaframe.class.getName());
-
-    private boolean aceptado = false;
-    private String nombreSala;
-    private String categoria;
-    private int cantidadPreguntas;
-    private int capacidad;
-    private int tiempoPorPregunta;
 
     /**
      * Creates new form CrearSalaframe
@@ -40,26 +28,6 @@ public class CrearSalaframe extends javax.swing.JDialog {
         setLocationRelativeTo(parent);
     }
 
-    /** true si el usuario presionó "Crear sala" y los datos son válidos. */
-    public boolean isAceptado() {
-        return aceptado;
-    }
-
-    public String getNombreSala() {
-        return nombreSala;
-    }
-
-    public String getCategoria() {
-        return categoria;
-    }
-
-    public int getCantidadPreguntas() {
-        return cantidadPreguntas;
-    }
-
-    public int getCapacidad() {
-        return capacidad;
-    }
     public void mostrarMensaje(String mensaje, String titulo, int tipo) {
         javax.swing.JOptionPane.showMessageDialog(this, mensaje, titulo, tipo);
     }
@@ -94,39 +62,6 @@ public class CrearSalaframe extends javax.swing.JDialog {
 
     public javax.swing.JButton getBtnCancelarS() {
         return btnCancelarS;
-    }
-
-    public int getTiempoPorPregunta() {
-        return tiempoPorPregunta;
-    }
-
-    private void guardar() {
-        String nombre = txtNombreSala.getText().trim();
-        if (nombre.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "El nombre de la sala es obligatorio.",
-                    "Validación",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        try {
-            // Los combos dicen "8 jugadores", "4 preguntas", "20 segundos": se toma el número
-            capacidad = Integer.parseInt(cmbMaxJugadores.getSelectedItem().toString().split(" ")[0]);
-            cantidadPreguntas = Integer.parseInt(cmbCantidadPreguntas.getSelectedItem().toString().split(" ")[0]);
-            tiempoPorPregunta = Integer.parseInt(cmbTiempo.getSelectedItem().toString().split(" ")[0]);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Las opciones seleccionadas no son válidas.",
-                    "Validación",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        nombreSala = nombre;
-        categoria = cmbCategoria.getSelectedItem().toString();
-        aceptado = true;
-        dispose();
     }
 
     /** Combo plano: fondo blanco, flecha gris y texto con margen, como en el diseño. */
@@ -366,12 +301,11 @@ public class CrearSalaframe extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCancelarSActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarSActionPerformed
-        aceptado = false;
-        dispose();
+
     }//GEN-LAST:event_btnCancelarSActionPerformed
 
     private void btnCrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCrearActionPerformed
-        guardar();
+
     }//GEN-LAST:event_btnCrearActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
