@@ -139,15 +139,4 @@ public class VentanaInicioController implements ActionListener {
     }
     
 
-    private void registrarListenerSeguro(javax.swing.AbstractButton boton) {
-        if (boton != null) {
-            boton.addActionListener(this);
-        } else {
-            System.err.println("Aviso: un botón de VentanaInicio retornó null en VentanaInicioController.");
-        }
-    }
-
-   
-    
-    
 }

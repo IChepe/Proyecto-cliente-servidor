@@ -6,7 +6,6 @@ package dao;
 import db.ConexionBD;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import model.RespuestaJugador;
 /**
@@ -34,21 +33,4 @@ public class RespuestaJugadorDAO {
         }
     }
 
-    public int contarRespuestasPorPregunta(int idSala, int idPregunta) throws SQLException {
-        String sql = "SELECT COUNT(*) AS total FROM respuestas_jugadores WHERE id_sala = ? AND id_pregunta = ?";
-
-        try (Connection cn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
-
-            ps.setInt(1, idSala);
-            ps.setInt(2, idPregunta);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("total");
-                } else {
-                    return 0;
-                }
-            }
-        }
-    }
 }

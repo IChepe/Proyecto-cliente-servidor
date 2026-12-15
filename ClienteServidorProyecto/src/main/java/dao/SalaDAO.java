@@ -9,7 +9,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Types;
 import model.Sala;
 /**
  *
@@ -17,38 +16,6 @@ import model.Sala;
  */
 public class SalaDAO {
 
-    public int insertarSala(Sala sala) throws SQLException {
-        String sql = "INSERT INTO salas (codigo_pin, nombre_sala, id_categoria, max_jugadores, cantidad_preguntas, tiempo_pregunta, estado, id_creador) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try (Connection cn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setString(1, sala.getPin());
-            ps.setString(2, sala.getNombreSala());
-            ps.setInt(3, sala.getIdCategoria());
-            ps.setInt(4, sala.getMaxJugadores());
-            ps.setInt(5, sala.getCantidadPreguntas());
-            ps.setInt(6, sala.getTiempoPorPregunta());
-
-            String estadoSeguro = normalizarEstadoSala(sala.getEstado());
-            ps.setString(7, estadoSeguro);
-
-            ps.setInt(8, 1);
-
-            int filasAfectadas = ps.executeUpdate();
-            if (filasAfectadas == 0) {
-                throw new SQLException("No se insertó ninguna fila en la tabla salas.");
-            }
-
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
-                }
-            }
-            return -1;
-        }
-    }
     public Sala buscarPorPin(String pin) throws SQLException {
         String sql = "SELECT id_sala, pin, nombre_sala, id_categoria, max_jugadores, cantidad_preguntas, tiempo_por_pregunta, estado "
                 + "FROM salas WHERE pin = ? ORDER BY id_sala DESC LIMIT 1";

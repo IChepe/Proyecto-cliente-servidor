@@ -71,41 +71,6 @@ public class JugadorSalaDAO {
         return lista;
     }
 
-    public boolean actualizarListo(int idJugadorSala, boolean listo) throws SQLException {
-        String sql = "UPDATE jugadores_sala SET esta_listo = ? WHERE id_jugador_sala = ?";
-
-        try (Connection cn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
-
-            ps.setBoolean(1, listo);
-            ps.setInt(2, idJugadorSala);
-            return ps.executeUpdate() > 0;
-        }
-    }
-
-    public boolean sumarPuntaje(int idJugadorSala, int puntosASumar) throws SQLException {
-        String sql = "UPDATE jugadores_sala SET puntaje = puntaje + ? WHERE id_jugador_sala = ?";
-
-        try (Connection cn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
-
-            ps.setInt(1, puntosASumar);
-            ps.setInt(2, idJugadorSala);
-            return ps.executeUpdate() > 0;
-        }
-    }
-
-    public boolean reiniciarPuntajesYEstado(int idSala) throws SQLException {
-        String sql = "UPDATE jugadores_sala SET puntaje = 0, esta_listo = es_anfitrion WHERE id_sala = ?";
-
-        try (Connection cn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
-
-            ps.setInt(1, idSala);
-            return ps.executeUpdate() > 0;
-        }
-    }
-
     public boolean eliminarJugador(int idJugadorSala) throws SQLException {
         String sql = "DELETE FROM jugadores_sala WHERE id_jugador_sala = ?";
 
